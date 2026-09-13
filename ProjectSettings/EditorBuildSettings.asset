@@ -4,6 +4,9 @@
 EditorBuildSettings:
   m_ObjectHideFlags: 0
   serializedVersion: 2
-  m_Scenes: []
+  m_Scenes:
+  - enabled: 1
+    path: Assets/App/Dev/PresentationSandbox.unity
+    guid: a4591e228eb4c123da53e7c0040ae0c0
   m_configObjects: {}
   m_UseUCBPForAssetBundles: 0

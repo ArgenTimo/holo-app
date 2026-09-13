@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d340e8a42de8bbac3ae0ddc7524f6c7c, type: 3}
+  m_Name: Weather_Snow
+  m_EditorClassIdentifier: Holostudio.Avatar.Presentation::Holostudio.Avatar.Presentation.WeatherPreset
+  presetId: snow
+  maxParticles: 160
+  emissionRate: 40
+  lifetime: {x: 3.5, y: 4.5}
+  size: {x: 0.015, y: 0.03}
+  speed: {x: 0.45, y: 0.7}
+  direction: {x: 0, y: -1, z: 0}
+  volumeSize: {x: 1.4, y: 0.1, z: 1.4}
+  volumeOffset: {x: 0, y: 2.3, z: 0}
+  velocityStretch: 0
+  turbulence: 0.25
+  colour: {r: 1, g: 1, b: 1, a: 0.85}
+  intersectionStrength: 0.4

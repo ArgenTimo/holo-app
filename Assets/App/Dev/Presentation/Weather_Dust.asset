@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d340e8a42de8bbac3ae0ddc7524f6c7c, type: 3}
+  m_Name: Weather_Dust
+  m_EditorClassIdentifier: Holostudio.Avatar.Presentation::Holostudio.Avatar.Presentation.WeatherPreset
+  presetId: dust
+  maxParticles: 120
+  emissionRate: 12
+  lifetime: {x: 8, y: 12}
+  size: {x: 0.004, y: 0.009}
+  speed: {x: 0.01, y: 0.04}
+  direction: {x: 0.3, y: 0.1, z: 0.2}
+  volumeSize: {x: 1.6, y: 2, z: 1.6}
+  volumeOffset: {x: 0, y: 1, z: 0}
+  velocityStretch: 0
+  turbulence: 0.03
+  colour: {r: 1, g: 0.95, b: 0.8, a: 0.6}
+  intersectionStrength: 0.15

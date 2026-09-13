@@ -1,0 +1,91 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 50095cc77a933c02c92dcf75d99ec720, type: 3}
+  m_Name: PresentationConfig
+  m_EditorClassIdentifier: Holostudio.Avatar.Presentation::Holostudio.Avatar.Presentation.PresentationConfig
+  defaultMode: 0
+  inputs:
+  - id: touch_proximity
+    inputClass: 2
+    spatial: 1
+    sustained: 0
+  - id: particle_intersection
+    inputClass: 2
+    spatial: 1
+    sustained: 0
+  - id: scene_intersection
+    inputClass: 0
+    spatial: 1
+    sustained: 0
+  - id: outfit_change
+    inputClass: 3
+    spatial: 0
+    sustained: 0
+  - id: rebuild
+    inputClass: 3
+    spatial: 0
+    sustained: 0
+  - id: thermal
+    inputClass: 3
+    spatial: 0
+    sustained: 1
+  - id: idle_flicker
+    inputClass: 1
+    spatial: 0
+    sustained: 0
+  eventWeight: 1
+  sustainedWeight: 0.35
+  idleFlickerLevel: 0.05
+  idleFlickerFrequency: 1.7
+  instantEnvelope:
+    attack: 0.04
+    release: 0.4
+  heldEnvelope:
+    startPeak: 1
+    plateau: 0.2
+    endPeak: 0.9
+  sustainedFollow:
+    riseSeconds: 4
+    fallSeconds: 8
+  dropout:
+    threshold: 0.85
+    ratePerSecond: 0.6
+    minDuration: 0.05
+    maxDuration: 0.12
+    cooldown: 1.5
+  burstCooldown: 0.15
+  touchRadius: 0.18
+  touchMargin: 0.12
+  particleHitRadius: 0.12
+  particleBudget: 200
+  look:
+    accent: {r: 0.35, g: 0.85, b: 1.2, a: 1}
+    albedoTint: 0.6
+    alphaCentre: 0.35
+    alphaEdge: 0.9
+    fresnelPower: 2.5
+    rimIntensity: 1.6
+    scanlineDensity: 140
+    scanlineSpeed: 0.6
+    scanlineStrength: 0.35
+    chromaticAmplitude: 0.012
+    vertexDisplacement: 0.025
+    displacementBandSpeed: 1.2
+    tearThreshold: 0.55
+    tearStrength: 0.06
+    flickerDepth: 0.35
+    thermalHueShift: 0.5
+  components:
+    dropout: 1
+    tearBands: 1
+    vertexDisplacement: 1
+    chromaticSeparation: 1

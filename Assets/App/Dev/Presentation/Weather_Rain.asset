@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d340e8a42de8bbac3ae0ddc7524f6c7c, type: 3}
+  m_Name: Weather_Rain
+  m_EditorClassIdentifier: Holostudio.Avatar.Presentation::Holostudio.Avatar.Presentation.WeatherPreset
+  presetId: rain
+  maxParticles: 200
+  emissionRate: 120
+  lifetime: {x: 0.6, y: 0.9}
+  size: {x: 0.008, y: 0.012}
+  speed: {x: 5, y: 7}
+  direction: {x: 0, y: -1, z: 0}
+  volumeSize: {x: 1.4, y: 0.1, z: 1.4}
+  volumeOffset: {x: 0, y: 2.3, z: 0}
+  velocityStretch: 0.04
+  turbulence: 0
+  colour: {r: 0.75, g: 0.9, b: 1, a: 0.55}
+  intersectionStrength: 0.6
