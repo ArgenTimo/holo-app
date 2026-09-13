@@ -1,0 +1,64 @@
+{
+  "scanRoots": ["Assets", "Packages"],
+
+  "sharedPackages": [
+    {
+      "path": "Packages/com.holostudio.avatar.core",
+      "allowedPackageDependencies": [],
+      "assemblies": [
+        { "name": "Holostudio.Avatar.Core", "allowedReferences": [] },
+        { "name": "Holostudio.Avatar.Core.Serialization", "allowedReferences": ["Holostudio.Avatar.Core"] }
+      ]
+    },
+    {
+      "path": "Packages/com.holostudio.avatar.presentation",
+      "allowedPackageDependencies": ["com.holostudio.avatar.core", "com.unity.render-pipelines.universal"],
+      "assemblies": [
+        {
+          "name": "Holostudio.Avatar.Presentation",
+          "allowedReferences": [
+            "Holostudio.Avatar.Core",
+            "Unity.RenderPipelines.Core.Runtime",
+            "Unity.RenderPipelines.Universal.Runtime"
+          ]
+        }
+      ]
+    }
+  ],
+
+  "assemblies": [
+    { "name": "Holostudio.Avatar.Baked", "allowedReferences": ["Holostudio.Avatar.Core"] }
+  ],
+
+  "restrictedAssemblies": [
+    { "name": "Holostudio.Avatar.Baked", "mayBeReferencedBy": ["Holostudio.App.Shell"] }
+  ],
+
+  "testAssemblies": {
+    "nameSuffix": ".Tests",
+    "requiredDefineConstraint": "UNITY_INCLUDE_TESTS",
+    "allowedFrameworkReferences": ["UnityEngine.TestRunner", "UnityEditor.TestRunner"],
+    "allowedPrecompiledReferences": ["nunit.framework.dll"]
+  },
+
+  "typeBranching": {
+    "contractInterface": "IAvatarInstance",
+    "allowedPaths": ["Assets/App/Shell/"],
+    "sourceIdType": "AvatarSourceId",
+    "sourceMemberName": "Source",
+    "sourceAllowedPaths": [
+      "Packages/com.holostudio.avatar.core/",
+      "Packages/com.holostudio.avatar.baked/",
+      "Assets/App/Shell/"
+    ]
+  },
+
+  "capabilityMatching": {
+    "capabilitiesClass": "Capabilities",
+    "nonMatchingMembers": ["TryParse"],
+    "queryMethodName": "Has",
+    "governedByAttribute": "GovernedBy",
+    "literalAllowedPaths": ["Packages/com.holostudio.avatar.core/Tests/"],
+    "reflectionAllowedPaths": ["Packages/com.holostudio.avatar.core/"]
+  }
+}
