@@ -32,6 +32,11 @@ fi
 mkdir -p "$out"
 rm -f "$results"
 
+# Unity's .NET helpers (IL post-processing) watch files through inotify. On a desktop where IDEs and file
+# indexers hold most of the per-user inotify instances (default limit 128) they crash with IOException and the
+# run aborts as "Scripts have compiler errors". Polling avoids inotify for those processes.
+export DOTNET_USE_POLLING_FILE_WATCHER=1
+
 args=(-batchmode -nographics -projectPath "$repo_root" -runTests -testPlatform EditMode
       -testResults "$results" -logFile "$log")
 [[ -n "${1:-}" ]] && args+=(-testFilter "$1")

@@ -84,6 +84,19 @@ with no symbols and with all symbols defined.
   3. the mask at the hit point exceeds the mask at a point in a different region.
   Run against the procedural skinned test mesh, no content required.
 
+Where the presentation tests live (`com.holostudio.avatar.presentation`, EditMode):
+
+| Test | Class |
+|---|---|
+| T-PRE-1 | `GlitchMixerTests` — one test per input asserting only that input is non-zero |
+| T-PRE-2 | `GlitchMixerTests.Simultaneous_*` |
+| T-PRE-3 | `GlitchMixerTests.Solid_mode_ignores_every_input`, `HologramPresenterTests` mode tests |
+| T-PRE-4 | `SpatialLocalisationTests.Particle_crossing_a_region_glitches_that_region` (one case per region) |
+
+Not covered by EditMode tests: how the effect looks, and its frame cost. Both need
+the desktop sandbox (`Assets/App/Dev`) for look and a device for cost (rule 5 of
+`00-index.md`).
+
 **AR**
 - T-AR-1 Scale anchors to the floor plane, not to the hit point; contact shadow
   present at every scale.

@@ -6,6 +6,15 @@
       "source": "embedded",
       "dependencies": {}
     },
+    "com.holostudio.avatar.presentation": {
+      "version": "file:com.holostudio.avatar.presentation",
+      "depth": 0,
+      "source": "embedded",
+      "dependencies": {
+        "com.holostudio.avatar.core": "0.1.0",
+        "com.unity.render-pipelines.universal": "17.3.0"
+      }
+    },
     "com.unity.burst": {
       "version": "1.8.30",
       "depth": 2,

@@ -1,0 +1,16 @@
+{
+    "name": "Holostudio.Avatar.Presentation",
+    "rootNamespace": "Holostudio.Avatar.Presentation",
+    "references": [
+        "Holostudio.Avatar.Core"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

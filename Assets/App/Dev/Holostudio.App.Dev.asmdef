@@ -1,0 +1,17 @@
+{
+    "name": "Holostudio.App.Dev",
+    "rootNamespace": "Holostudio.App.Dev",
+    "references": [
+        "Holostudio.Avatar.Core",
+        "Holostudio.Avatar.Presentation"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

@@ -1,0 +1,14 @@
+{
+  "name": "com.holostudio.avatar.presentation",
+  "version": "0.1.0",
+  "displayName": "Holostudio Avatar Presentation",
+  "description": "Hologram and glitch presentation for any IAvatarInstance: presentation modes, glitch inputs and mixer, spatial localisation, weather particles, sound hooks. Shared with the editor project.",
+  "unity": "6000.3",
+  "author": {
+    "name": "holostudio"
+  },
+  "dependencies": {
+    "com.holostudio.avatar.core": "0.1.0",
+    "com.unity.render-pipelines.universal": "17.3.0"
+  }
+}

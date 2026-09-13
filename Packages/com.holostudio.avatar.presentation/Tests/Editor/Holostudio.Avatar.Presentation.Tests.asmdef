@@ -1,0 +1,25 @@
+{
+    "name": "Holostudio.Avatar.Presentation.Tests",
+    "rootNamespace": "Holostudio.Avatar.Presentation.Tests",
+    "references": [
+        "Holostudio.Avatar.Presentation",
+        "Holostudio.Avatar.Core",
+        "UnityEngine.TestRunner",
+        "UnityEditor.TestRunner"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "nunit.framework.dll"
+    ],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_INCLUDE_TESTS"
+    ],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

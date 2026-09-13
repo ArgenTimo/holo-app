@@ -1,0 +1,21 @@
+{
+    "name": "Holostudio.App.Dev.Editor",
+    "rootNamespace": "Holostudio.App.Dev.Editor",
+    "references": [
+        "Holostudio.App.Dev",
+        "Holostudio.Avatar.Presentation",
+        "Unity.RenderPipelines.Core.Runtime",
+        "Unity.RenderPipelines.Universal.Runtime"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

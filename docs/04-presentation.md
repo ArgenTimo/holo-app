@@ -78,15 +78,19 @@ inputs by their `spatial` property — see *Spatial localisation* below.
 Every input declares two properties in data (the input definition in the
 configuration asset), never as knowledge inside the mixer code.
 
-| Input | Class | `spatial` |
-|---|---|---|
-| `touch_proximity` | instant | **true** |
-| `particle_intersection` | instant | **true** |
-| `scene_intersection` (reserved) | not yet classified | **true** |
-| `outfit_change` | held | false |
-| `rebuild` | held | false |
-| `thermal` | held | false |
-| `idle_flicker` | baseline | false |
+| Input | Class | `spatial` | `sustained` |
+|---|---|---|---|
+| `touch_proximity` | instant | **true** | false |
+| `particle_intersection` | instant | **true** | false |
+| `scene_intersection` | reserved | **true** | false |
+| `outfit_change` | held | false | false |
+| `rebuild` | held | false | false |
+| `thermal` | held | false | **true** |
+| `idle_flicker` | baseline | false | false |
+
+`reserved` means defined but not produced: the mixer refuses pulses on it until a
+producer and a class are assigned (§4.7). `sustained` marks a held input that feeds
+the `sustained` term with a slow follow and no peaks.
 
 | Class | Producer reports |
 |---|---|
@@ -131,12 +135,28 @@ The combination in §4.3 is therefore split by the `spatial` property:
 ```
 global  = clamp01(idle_flicker
                   + max(outfit_change, rebuild) * w_event
-                  + thermal * w_sustained)                 // whole model
-spatial = max(touch_proximity, particle_intersection) * w_event
-intensity(p) = clamp01(global + spatial * mask(p))          // p = object-space position
+                  + thermal * w_sustained)                          // whole model
+
+// each active spatial pulse i: strength s_i, envelope e_i, point c_i, radius r_i
+spatial(p) = max_i( s_i * e_i * w_event * falloff(|p - c_i|, r_i) )  // at most 4 strongest pulses
+falloff(d, r) = saturate(1 - d / r)^2
+intensity(p) = clamp01(global + spatial(p))                          // p = position on the avatar
 ```
 
-`max` within each group still holds: simultaneous events never compound.
+`max` within each group still holds: simultaneous events never compound. The max
+is taken per point rather than `max(inputs) * mask`, so a strong touch at the head
+does not lend its strength to a faint particle hit at the feet (decision 0004).
+The C# `SpatialMask.Evaluate` and the shader's `SpatialTerm` implement the same
+function and must change together.
+
+Envelope details, all configuration: instant attack is linear, release is
+quadratic (soft); a held event's level is `max(plateau, start peak shape)` while
+active and the end peak shape after release; the sustained follow is first order
+with separate rise and fall times. Bursts for sound and analytics are rate-limited
+per input (`burstCooldown`).
+
+**Dropout** occurs only while peak intensity is at or above a threshold, with a
+configured rate, a random duration within bounds and a cooldown between dropouts.
 
 Region labels (`head`, `torso`, `arms`, `legs`; `03` §3.3.2) are for reporting,
 tests and analytics. The visual uses points only.
