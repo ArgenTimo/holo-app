@@ -51,7 +51,7 @@ public static class AssemblyIsolationCheck
                 if (rule != null)
                     CheckListed(asmdef, resolved[asmdef], rule, violations);
                 else if (IsTest(asmdef, config))
-                    CheckTest(asmdef, resolved[asmdef], packageAssemblyNames, config.TestAssemblies, violations);
+                    CheckTest(asmdef, resolved[asmdef], TestReachable(package, packageAssemblyNames), config.TestAssemblies, violations);
                 else
                     violations.Add(new Violation("ASM-UNLISTED", asmdef.RelativePath, 0, 0,
                         $"assembly '{asmdef.Name}' in shared package '{package.Path}' is not listed in rules.json; " +
@@ -88,6 +88,14 @@ public static class AssemblyIsolationCheck
         const string guidPrefix = "GUID:";
         if (!reference.StartsWith(guidPrefix, StringComparison.OrdinalIgnoreCase)) return reference;
         return byGuid.TryGetValue(reference[guidPrefix.Length..].ToLowerInvariant(), out var name) ? name : null;
+    }
+
+    /// <summary>A test assembly may reach its own package and whatever that package's assemblies may reference.</summary>
+    private static HashSet<string> TestReachable(SharedPackageRule package, IEnumerable<string> packageAssemblies)
+    {
+        var reachable = new HashSet<string>(packageAssemblies, StringComparer.Ordinal);
+        reachable.UnionWith(package.Assemblies.SelectMany(a => a.AllowedReferences));
+        return reachable;
     }
 
     private static bool IsTest(AsmdefFile asmdef, ChecksConfig config) =>
@@ -132,7 +140,7 @@ public static class AssemblyIsolationCheck
         foreach (var reference in references.Where(r =>
                      !packageAssemblies.Contains(r) && !rule.AllowedFrameworkReferences.Contains(r)))
             violations.Add(new Violation("ASM-TEST", asmdef.RelativePath, 0, 0,
-                $"test assembly '{asmdef.Name}' references '{reference}' outside its own package"));
+                $"test assembly '{asmdef.Name}' references '{reference}', which neither its package nor the package's allowed references include"));
     }
 
     private static void CheckPackageManifest(string root, SharedPackageRule package, List<Violation> violations)

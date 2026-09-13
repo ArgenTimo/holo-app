@@ -61,9 +61,10 @@ Enforced by assembly definitions, not by convention.
 1. `avatar.core` references **nothing** but Unity primitives. It contains
    interfaces and value types only, no behaviour.
    - Serialisation of `avatar.core` types lives in a **separate assembly**,
-     `avatar.core.serialization`, in the same package. It may reference a JSON
-     library; `avatar.core` itself may not. Reason: rule 1 stays intact, and the
-     editor project can substitute its own serialiser. The wire format is
+     `avatar.core.serialization`, in the same package, with its own strict JSON
+     scanner and **no external reference** (`03` §3.3.1a). Reason: rule 1 stays
+     intact, both projects get a dependency-free shared package, and the editor
+     project can substitute its own serialiser. The wire format is
      specified in `03-avatar-baked.md` §3.3 and is normative — a serialiser that
      changes the bytes on the wire is a defect, not a refactor.
 2. `avatar.presentation` references `avatar.core` only. It must not reference
@@ -86,7 +87,12 @@ allowed set:
 | Assembly | Allowed references |
 |---|---|
 | `avatar.core` | none (Unity engine modules only) |
-| `avatar.core.serialization` | `avatar.core`, the pinned JSON library |
+| `avatar.core.serialization` | `avatar.core` |
+
+Test assemblies inside a shared package may reference their own package's
+assemblies, anything those assemblies may reference, the Unity test framework,
+and Newtonsoft.Json as a precompiled reference (reference parser for differential
+tests). Test assemblies do not ship.
 | `avatar.presentation` | `avatar.core`, URP runtime |
 
 ### FORBIDDEN

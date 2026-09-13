@@ -114,6 +114,28 @@ public sealed class AssemblyIsolationCheckTests : IDisposable
     }
 
     [Fact]
+    public void Presentation_test_assembly_may_reference_core_and_newtonsoft()
+    {
+        _repo.ValidSharedPackages()
+            .Asmdef($"{TestRepo.PresentationPackage}/Tests/Editor", "Holostudio.Avatar.Presentation.Tests",
+                references: new[] { "Holostudio.Avatar.Presentation", "Holostudio.Avatar.Core", "UnityEngine.TestRunner" },
+                precompiled: new[] { "nunit.framework.dll", "Newtonsoft.Json.dll" },
+                defines: new[] { "UNITY_INCLUDE_TESTS" });
+
+        ViolationAssert.None(_repo.Check());
+    }
+
+    [Fact]
+    public void Runtime_assembly_may_not_use_newtonsoft_even_though_tests_may()
+    {
+        _repo.ValidSharedPackages()
+            .Asmdef($"{TestRepo.CorePackage}/Serialization", "Holostudio.Avatar.Core.Serialization",
+                references: new[] { "Holostudio.Avatar.Core" }, precompiled: new[] { "Newtonsoft.Json.dll" });
+
+        ViolationAssert.Single(_repo.Check(), "ASM-ISOLATION");
+    }
+
+    [Fact]
     public void Test_assembly_without_test_define_constraint_fails()
     {
         _repo.ValidSharedPackages()

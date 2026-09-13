@@ -35,8 +35,11 @@ public static class CapabilityMatchingCheck
                 {
                     switch (node)
                     {
+                        // The registry's own kind enum (behavioral/descriptive/reserved) lives in core and is not a
+                        // capability list; everywhere else an enum named after capabilities is one.
                         case EnumDeclarationSyntax e
-                            when e.Identifier.ValueText.Contains("Capabilit", StringComparison.OrdinalIgnoreCase):
+                            when e.Identifier.ValueText.Contains("Capabilit", StringComparison.OrdinalIgnoreCase)
+                                 && !PathRules.IsUnderAny(file.RelativePath, rule.EnumAllowedPaths):
                             violations.Add(SyntaxRules.ToViolation(EnumRule, file.RelativePath, e,
                                 $"enum '{e.Identifier.ValueText}' models capabilities; capabilities are Capability values, never an enum (03 §3.2.2)"));
                             break;

@@ -67,7 +67,35 @@ consumes them and move to `1.0.0` when the editor project first consumes them.
 **The table above applies in `0.x` already**, although semver would permit
 breaking minors there. Reason: the habit must exist before it is binding.
 
-### 3.2.3 Facets
+### 3.2.3 Capability kinds — the registry
+
+Every capability has a **kind**, declared in the registry (the `Capabilities`
+declaration in `avatar.core`) as data, never decided at the call site.
+
+| Kind | Meaning | Facet |
+|---|---|---|
+| `behavioral` | The consumer invokes something | **Required, exactly one** |
+| `descriptive` | The consumer learns a fact and adapts its own behaviour | **Never** |
+| `reserved` | Identifier reserved for the editor project; kind and facet not yet assigned | None. **Cannot be declared** by any avatar or catalog entry until assigned |
+
+Assigning a kind to a `reserved` capability is a minor, non-breaking addition.
+
+| Capability | Kind | Facet / governed output |
+|---|---|---|
+| `garment.baked_sets` | descriptive | — |
+| `face.blink_texture` | descriptive | — (mechanics through `IAvatarSurface`; presentation may align blink with flicker) |
+| `pose.library` | descriptive | — (the pose is a field of the avatar reference, changed with `Apply`, §3.3.3) |
+| `material.skin_tint` | behavioral | `IMaterialSkinTintFacet` |
+| `cloth.secondary_motion` | descriptive | output `physics` |
+| `measure.metric` | descriptive | output `measurements` |
+| `body.edit` | reserved | output `bone_scale_table` |
+| `interact.hand` | reserved | output `compliance` |
+| `face.edit`, `face.expressions`, `garment.modular`, `hair.slot`, `pose.manual` | reserved | — |
+
+A catalog entry declaring a `reserved` capability is treated like an unknown
+identifier (§3.2.6): ignored and logged once.
+
+### 3.2.4 Facets
 
 Behaviour that depends on a capability is reached only through a **facet**:
 `instance.TryGetFacet<TFacet>(out facet)` returns `true` if and only if the
@@ -76,9 +104,10 @@ governing capability is declared. Each facet interface names its capability with
 
 Rules:
 
-1. **One to one.** Every facet is governed by exactly one capability. Every
-   capability that gives a consumer behaviour to invoke has exactly one facet.
-   There is no second extension mechanism.
+1. **One to one.** Every facet is governed by exactly one `behavioral`
+   capability; every `behavioral` capability has exactly one facet. A facet
+   governed by a `descriptive` or `reserved` capability is a defect. Verified by
+   an EditMode test over the registry.
 2. Facets are versioned exactly like capabilities (§3.2.2): adding is minor,
    removing is forbidden (deprecate), changing meaning is major.
 3. An undeclared capability makes its API path unreachable **structurally** — the
@@ -88,7 +117,19 @@ Reason for facets rather than members on `IAvatarInstance`: the editor project
 implements that interface, and adding a member breaks every implementer; adding a
 facet type does not.
 
-### 3.2.4 Unknown capability identifiers
+### 3.2.5 Outputs are data, facets are behaviour
+
+Derived outputs (§3.3.2) and facets are two mechanisms on two different axes, and
+must not grow back together:
+
+1. **An output type is a plain serialisable structure of values.** No methods, no
+   callbacks, no lazy evaluation. A method on an output means it has become a
+   facet in disguise. Verified by an EditMode test over output types.
+2. **Outputs and facets share one gate: the capability registry.** A governed
+   output is present if and only if its capability is declared — the same rule as
+   facets, looked up in the same place.
+
+### 3.2.6 Unknown capability identifiers
 
 A catalog may declare an identifier this client does not know (a newer catalog).
 
@@ -142,6 +183,18 @@ Rules:
    **byte for byte** — member order inside it, whitespace and number spelling
    included. Unknown members are written after the known ones, in the order they
    were read. `avatar.core` never parses opaque JSON; it only carries it.
+   - **Names** of unknown members are preserved exactly as read, escapes included.
+   - Unknown objects and arrays are kept whole as raw text; the reader does not
+     recurse into them beyond validating them.
+   - **Numbers are never re-parsed.** The raw text of every number is kept (`1.10`
+     stays `1.10`, `1e2` stays `1e2`). `ref_version` is the only number the reader
+     interprets, and it is written in canonical integer form.
+   - **Duplicate keys** in the reference object are rejected (the reference is
+     invalid), never resolved by taking the first or last.
+
+   **Guarantee, as tested:** the first write may differ from the input because
+   known members are canonicalised. After that the format is a fixed point:
+   `write(read(f1)) == f1` byte for byte, where `f1 = write(read(f0))`.
 3. **`ref_version` newer than supported:** the reference loads, is marked
    *read-only*, every member (known and unknown) is preserved on write, and the
    shell shows an update hint. It is never silently dropped or downgraded.
@@ -150,6 +203,36 @@ Rules:
    never crashes.
 5. The serialiser is an implementation detail (`02` §2.3 rule 1). This table is
    the contract; a serialiser change that alters it is a defect.
+
+### 3.3.1a JSON conformance
+
+`avatar.core.serialization` contains its own strict JSON scanner (no library;
+decision record `docs/decisions/0001-own-json-scanner.md`). It is used for the
+avatar reference and for the catalog manifest (§3.9), which arrives over the
+network and is **untrusted input**. The following are decisions, not accidents
+of the implementation:
+
+| Topic | Rule |
+|---|---|
+| Grammar | RFC 8259, strictly. Anything else is rejected with an error value, never repaired |
+| Trailing commas | Rejected |
+| Comments | Rejected |
+| Byte order mark | Rejected (a leading U+FEFF is an error) |
+| Encoding | Input bytes must be valid UTF-8; decoding is strict at the I/O boundary |
+| Unescaped control characters in strings (U+0000–U+001F) | Rejected |
+| Escapes | Only `\" \\ \/ \b \f \n \r \t \uXXXX` (hex case-insensitive); any other is rejected |
+| `\uXXXX` surrogates | A high surrogate must be immediately followed by an escaped low surrogate; a lone or reversed surrogate is rejected |
+| Numbers | RFC grammar only: no leading `+`, no leading zeros, no `NaN`/`Infinity`, no hex. Kept as raw text |
+| Literals | `true`, `false`, `null`, case-sensitive |
+| Duplicate keys | Rejected in objects the reader interprets; inside opaque values they are carried untouched |
+| Nesting depth | ≤ 32 (arrays and objects combined) |
+| Document size | ≤ 4 MB (4 194 304 UTF-16 code units of the decoded text) |
+| String length | ≤ 65 536 UTF-16 code units per string, after unescaping |
+| Writing strings | `"` and `\` escaped; U+0000–U+001F written as `\b \f \n \r \t` or `\u00XX` (lowercase hex); everything else, including `/` and non-ASCII, written literally |
+
+Verified by: example tests per row, a property test of the fixed-point guarantee,
+and differential tests against a reference parser (Newtonsoft.Json, **test
+assembly only**) on generated valid JSON.
 
 ### 3.3.2 Derived outputs
 
@@ -168,6 +251,7 @@ in metres.
 
 A field governed by a capability is present **if and only if** the capability is
 declared. Consumers check the capability, never the field's nullness alone.
+Output types are plain value structures (§3.2.5).
 
 Body regions — a closed set of four: `head`, `torso`, `arms`, `legs`. Every
 capsule carries exactly one. The label exists for reporting, testing and analytics
@@ -189,7 +273,14 @@ The internal shape of `physics`, `compliance`, `bone_scale_table` and
 | `Activity` + change event | Flags `Rebuilding`, `ChangingOutfit`; the producers of held inputs `rebuild` and `outfit_change` (`04` §4.3) |
 | `Outputs` | §3.3.2; valid while not `Rebuilding` |
 | `Surfaces` | What the presentation layer needs to draw a frame, see below |
-| `TryGetFacet<T>` | §3.2.3 |
+| `Apply(reference)` | Converge to another reference **of the same source and character**: outfit, pose, parameters. Returns a result value; never throws. A different character or source returns `RequiresNewInstance` (the shell builds a new one). A pose outside the character's `available_poses[]`, or any pose change without `pose.library`, returns `Rejected` |
+| `TryGetFacet<T>` | §3.2.4 |
+
+Why `Apply` rather than facets for outfit and pose: they are fields of the
+reference every avatar has, and their capabilities are `descriptive` (§3.2.3).
+The reference is the desired state; the instance converges to it and reports
+`ChangingOutfit` while it does. The editor's parameter payload converges the same
+way, so the second source needs no new mechanism.
 
 **Surfaces.** A surface is renderer, submesh index, source material (restored in
 `solid`), albedo texture, albedo UV scale/offset, base colour. The presentation

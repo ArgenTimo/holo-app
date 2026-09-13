@@ -95,6 +95,15 @@ public sealed class CapabilityMatchingCheckTests : IDisposable
     }
 
     [Fact]
+    public void Registry_kind_enum_in_core_runtime_passes()
+    {
+        _repo.File("Packages/com.holostudio.avatar.core/Runtime/CapabilityKind.cs",
+            "enum CapabilityKind { Reserved, Descriptive, Behavioral }");
+
+        ViolationAssert.None(_repo.Check());
+    }
+
+    [Fact]
     public void Reflection_over_capabilities_outside_core_fails()
     {
         ViolationAssert.Single(CheckConsumer("var fields = typeof(Capabilities).GetFields();"), CapabilityMatchingCheck.ReflectionRule);

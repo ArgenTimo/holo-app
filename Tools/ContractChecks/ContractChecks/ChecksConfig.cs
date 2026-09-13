@@ -85,5 +85,6 @@ public sealed class CapabilityMatchingRule
     public string QueryMethodName { get; set; } = "";
     public string GovernedByAttribute { get; set; } = "";
     public List<string> LiteralAllowedPaths { get; set; } = new();
+    public List<string> EnumAllowedPaths { get; set; } = new();
     public List<string> ReflectionAllowedPaths { get; set; } = new();
 }

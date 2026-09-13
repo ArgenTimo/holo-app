@@ -38,7 +38,7 @@
     "nameSuffix": ".Tests",
     "requiredDefineConstraint": "UNITY_INCLUDE_TESTS",
     "allowedFrameworkReferences": ["UnityEngine.TestRunner", "UnityEditor.TestRunner"],
-    "allowedPrecompiledReferences": ["nunit.framework.dll"]
+    "allowedPrecompiledReferences": ["nunit.framework.dll", "Newtonsoft.Json.dll"]
   },
 
   "typeBranching": {
@@ -59,6 +59,7 @@
     "queryMethodName": "Has",
     "governedByAttribute": "GovernedBy",
     "literalAllowedPaths": ["Packages/com.holostudio.avatar.core/Tests/"],
+    "enumAllowedPaths": ["Packages/com.holostudio.avatar.core/Runtime/"],
     "reflectionAllowedPaths": ["Packages/com.holostudio.avatar.core/"]
   }
 }
