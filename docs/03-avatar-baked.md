@@ -57,6 +57,47 @@ avatars, nine not declared).
 | Remove a capability | — | **No.** Mark it deprecated; it stays in the list |
 | Change the meaning of an existing capability | major | Only as a recorded decision; treat as a design error |
 
+Mechanism: an identifier is a `Capability` value (a struct wrapping a string, not
+an enum — `case` labels require constants, so a `switch` over it does not compile
+naturally). `Capabilities` exposes one static field per identifier and **no
+enumeration of the list**. Deprecation is `[Obsolete]` on the field.
+
+Package versions: the shared packages stay at `0.x` while only this project
+consumes them and move to `1.0.0` when the editor project first consumes them.
+**The table above applies in `0.x` already**, although semver would permit
+breaking minors there. Reason: the habit must exist before it is binding.
+
+### 3.2.3 Facets
+
+Behaviour that depends on a capability is reached only through a **facet**:
+`instance.TryGetFacet<TFacet>(out facet)` returns `true` if and only if the
+governing capability is declared. Each facet interface names its capability with
+`[GovernedBy("<id>")]`.
+
+Rules:
+
+1. **One to one.** Every facet is governed by exactly one capability. Every
+   capability that gives a consumer behaviour to invoke has exactly one facet.
+   There is no second extension mechanism.
+2. Facets are versioned exactly like capabilities (§3.2.2): adding is minor,
+   removing is forbidden (deprecate), changing meaning is major.
+3. An undeclared capability makes its API path unreachable **structurally** — the
+   facet is not returned — not by a check someone has to remember (T-CAP-1).
+
+Reason for facets rather than members on `IAvatarInstance`: the editor project
+implements that interface, and adding a member breaks every implementer; adding a
+facet type does not.
+
+### 3.2.4 Unknown capability identifiers
+
+A catalog may declare an identifier this client does not know (a newer catalog).
+
+- The identifier is ignored: nothing in this client can ask for it.
+- It is logged **once per unique identifier per session**, not per entry.
+- The entry is **not** rejected; its known capabilities work normally.
+- `min_app_version` (§3.9) remains the guard against content the client cannot
+  render.
+
 ## 3.3 Character record
 
 What the user owns and configured. Small, serialisable, forward-compatible.
@@ -71,9 +112,6 @@ of the editor's character vector. When the two sources coexist, the shell handle
 one reference type with an optional parameter payload, not two unrelated formats.
 
 ### 3.3.1 Avatar reference — wire format
-
-> Status: **proposed**, part of the `avatar.core` contract draft awaiting
-> approval. Normative once approved.
 
 ```jsonc
 {
@@ -97,11 +135,13 @@ one reference type with an optional parameter payload, not two unrelated formats
 
 Rules:
 
-1. Encoding: UTF-8 JSON object, `snake_case` keys. Member order is not
-   significant and not preserved.
-2. **Unknown members are preserved** on round-trip, with their values unchanged
-   (compared as JSON values, not as bytes). Applies to the reference object and
-   everything inside `parameters`.
+1. Encoding: UTF-8 JSON object, `snake_case` keys. Known members are written in
+   the order of the table above. Member order on read is not significant.
+2. **Unknown members are preserved** on round-trip. The value of every unknown
+   member and of `parameters` is carried as opaque JSON text and written back
+   **byte for byte** — member order inside it, whitespace and number spelling
+   included. Unknown members are written after the known ones, in the order they
+   were read. `avatar.core` never parses opaque JSON; it only carries it.
 3. **`ref_version` newer than supported:** the reference loads, is marked
    *read-only*, every member (known and unknown) is preserved on write, and the
    shell shows an update hint. It is never silently dropped or downgraded.
@@ -136,6 +176,31 @@ points, not by labels (`04-presentation.md` §4.6).
 
 The internal shape of `physics`, `compliance`, `bone_scale_table` and
 `measurements` is defined by the editor project and **is not specified here.**
+
+### 3.3.3 Instance contract
+
+`IAvatarInstance` (`avatar.core`) exposes:
+
+| Member | Rule |
+|---|---|
+| `Reference` | The avatar reference it was built from |
+| `Capabilities` | `Has(capability)` only; no count, no enumeration |
+| `Root` | Feet at origin, facing +Z, metres |
+| `Activity` + change event | Flags `Rebuilding`, `ChangingOutfit`; the producers of held inputs `rebuild` and `outfit_change` (`04` §4.3) |
+| `Outputs` | §3.3.2; valid while not `Rebuilding` |
+| `Surfaces` | What the presentation layer needs to draw a frame, see below |
+| `TryGetFacet<T>` | §3.2.3 |
+
+**Surfaces.** A surface is renderer, submesh index, source material (restored in
+`solid`), albedo texture, albedo UV scale/offset, base colour. The presentation
+layer reads them into a property block and never depends on the avatar's shader
+property names.
+
+A member enters `IAvatarSurface` **only if `avatar.presentation` cannot draw a
+frame without it.** No render-pipeline type (URP or other) appears in
+`avatar.core` — only engine-level abstractions (`Renderer`, `Material`,
+`Texture`). Reason: every consumer wants one more field, and an interface that
+accepts them becomes the place all coupling goes.
 
 ## 3.4 Outfit variants
 
@@ -185,9 +250,13 @@ seconds.
 
 ## 3.7 Blink without a face rig
 
-Auto-rigging produces no facial joints. Blink is therefore **texture-driven**:
-either a UV offset into a closed-eye region of the albedo, or a swap of a small
-eye texture.
+Auto-rigging produces no facial joints. Blink is therefore **texture-driven**: a
+UV offset into a closed-eye region of the albedo, exposed through the surface's
+albedo UV scale/offset (§3.3.3).
+
+A swap of a separate eye texture is **not supported**: the surface contract does
+not carry a second texture, and the document must not permit what the contract
+does not cover.
 
 On a stylised character this is indistinguishable from geometric blinking. In
 hologram mode it can additionally be folded into the flicker, which removes the

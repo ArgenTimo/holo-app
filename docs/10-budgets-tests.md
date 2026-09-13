@@ -51,6 +51,20 @@ or rim emission — those are the product identity.
 | I9 | Contact shadow is present in every presentation mode | T-AR-1 |
 | I10 | Capabilities are queried, never exhaustively matched (`03` §3.2.1) | CI static check |
 
+**Static checks mechanism.** I1, I2 and I10 are verified by `Tools/ContractChecks`,
+a .NET console tool that reads asmdef files and C# syntax without Unity, so it
+runs in seconds with the editor open and in CI without a Unity licence. Entry
+point: `Tools/check-contracts.sh`; the rules it enforces are data in
+`Tools/ContractChecks/rules.json`. It is the fast local gate. Behavioural tests
+(serialisation round-trip, stub avatar, T-PRE) are Unity EditMode tests, run in
+batchmode only with the editor closed — Unity refuses to open a project another
+editor instance holds — or from the Test Runner inside the open editor.
+
+Known limits of the static checks: they are syntactic, not semantic. They see
+type names, not resolved symbols, so an alias (`using X = BakedAvatar;`) or
+reflection by string defeats them. Conditional-compilation blocks are checked
+with no symbols and with all symbols defined.
+
 ## 10.4 Acceptance tests
 
 **Content**

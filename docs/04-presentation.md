@@ -70,17 +70,29 @@ intensity = clamp01(base + events * w_event + sustained * w_sustained)
 `max` over events, not sum: simultaneous events must not compound into a seizure.
 Weights are configuration, not constants.
 
+The formula above is the non-spatial view. The normative combination splits
+inputs by their `spatial` property — see *Spatial localisation* below.
+
 ### Input classes
 
-Inputs belong to one of two classes. The class decides what the producer reports.
+Every input declares two properties in data (the input definition in the
+configuration asset), never as knowledge inside the mixer code.
 
-| Class | Inputs | Producer reports |
+| Input | Class | `spatial` |
 |---|---|---|
-| **Instant** | `touch_proximity`, `particle_intersection` | An impulse (with strength in `[0,1]`) |
-| **Held** | `outfit_change`, `rebuild`, `thermal` | A level in `[0,1]` held for as long as the condition is true, and released when it ends |
+| `touch_proximity` | instant | **true** |
+| `particle_intersection` | instant | **true** |
+| `scene_intersection` (reserved) | not yet classified | **true** |
+| `outfit_change` | held | false |
+| `rebuild` | held | false |
+| `thermal` | held | false |
+| `idle_flicker` | baseline | false |
 
-`idle_flicker` is neither: it is a configured baseline, not produced by an event.
-`scene_intersection` (reserved, §4.7) is not yet classified.
+| Class | Producer reports |
+|---|---|
+| **Instant** | An impulse with strength in `[0,1]`; spatial inputs add object-space points |
+| **Held** | A level in `[0,1]` held for as long as the condition is true, released when it ends |
+| **Baseline** | Nothing; a configured continuous level |
 
 **The mixer owns every envelope, never the producer.** Producers report raw
 impulses and levels; attack, release, plateau and peak shapes live in one
@@ -105,23 +117,29 @@ release. Held events stay low between their start and end peaks. Only
 
 ### Spatial localisation
 
-A single scalar intensity is not enough: an intersection must glitch the part of
-the body it hits.
+A single scalar intensity is not enough: a touch or an intersection must glitch
+the part of the body it hits. A glitch where the finger landed reads as a
+reaction; the whole body glitching from one tap reads as a bug.
 
-- The intersection producer reports **up to four points in object space**, each
+- Spatial producers report **up to four points in object space** in total, each
   with a radius (metres).
 - The shader computes a falloff by distance from those points: the spatial mask.
-- The global intensity from the combination above is **multiplied** by the mask.
 - Works on any mesh with no extra vertex data (§4.1).
+
+The combination in §4.3 is therefore split by the `spatial` property:
+
+```
+global  = clamp01(idle_flicker
+                  + max(outfit_change, rebuild) * w_event
+                  + thermal * w_sustained)                 // whole model
+spatial = max(touch_proximity, particle_intersection) * w_event
+intensity(p) = clamp01(global + spatial * mask(p))          // p = object-space position
+```
+
+`max` within each group still holds: simultaneous events never compound.
 
 Region labels (`head`, `torso`, `arms`, `legs`; `03` §3.3.2) are for reporting,
 tests and analytics. The visual uses points only.
-
-**Not yet defined:** whether the mask multiplies the whole intensity or only the
-`particle_intersection` contribution. Multiplying the whole intensity by a mask
-that is zero away from the points would also localise `idle_flicker`, `rebuild`
-and `touch_proximity`, and would suppress them entirely when no points are
-active.
 
 ## 4.4 Visual components
 
