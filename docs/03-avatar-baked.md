@@ -197,7 +197,9 @@ Rules:
    `write(read(f1)) == f1` byte for byte, where `f1 = write(read(f0))`.
 3. **`ref_version` newer than supported:** the reference loads, is marked
    *read-only*, every member (known and unknown) is preserved on write, and the
-   shell shows an update hint. It is never silently dropped or downgraded.
+   shell shows an update hint. It is never silently dropped or downgraded. The
+   v1 required keys and their types still apply; a newer document that lacks
+   them is *invalid* (reported, not silently accepted).
 4. Missing required key, wrong type, or `ref_version` < 1: the reference is
    *invalid*. Loading reports an error value; it never throws to the caller and
    never crashes.
@@ -273,8 +275,17 @@ The internal shape of `physics`, `compliance`, `bone_scale_table` and
 | `Activity` + change event | Flags `Rebuilding`, `ChangingOutfit`; the producers of held inputs `rebuild` and `outfit_change` (`04` §4.3) |
 | `Outputs` | §3.3.2; valid while not `Rebuilding` |
 | `Surfaces` | What the presentation layer needs to draw a frame, see below |
-| `Apply(reference)` | Converge to another reference **of the same source and character**: outfit, pose, parameters. Returns a result value; never throws. A different character or source returns `RequiresNewInstance` (the shell builds a new one). A pose outside the character's `available_poses[]`, or any pose change without `pose.library`, returns `Rejected` |
+| `Apply(reference)` | Converge to another reference **of the same source and character**: outfit, pose, parameters. Returns a result value; never throws. Same reference → `Unchanged`. A different character or source → `RequiresNewInstance` (the shell builds a new one). A pose outside the character's `available_poses[]`, any pose change without `pose.library`, or a read-only reference → `Rejected` |
+| `Fault` | `None`, `ContentUnavailable` or `BuildFailed`. Asynchronous failures surface here; they degrade, never crash (`02` §2.5) |
+| `StateChanged` event | Raised on the main thread when `Activity`, `Fault` or `Reference` changes |
 | `TryGetFacet<T>` | §3.2.4 |
+| `Dispose()` | Releases everything the instance created |
+
+**Sources.** `IAvatarSource.Resolve(reference)` validates a reference and returns
+either an instance (possibly still `Rebuilding`) or a failure status
+(`SourceMismatch`, `UnknownCharacter`, `UnknownOutfit`, `PoseRejected`,
+`ContentUnavailable`). It never throws. Only shell construction chooses a source
+by its id (I1).
 
 Why `Apply` rather than facets for outfit and pose: they are fields of the
 reference every avatar has, and their capabilities are `descriptive` (§3.2.3).

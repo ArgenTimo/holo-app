@@ -1,0 +1,16 @@
+{
+    "name": "Holostudio.Avatar.Core.Serialization",
+    "rootNamespace": "Holostudio.Avatar.Core.Serialization",
+    "references": [
+        "Holostudio.Avatar.Core"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

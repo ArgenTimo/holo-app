@@ -1,0 +1,10 @@
+{
+  "name": "com.holostudio.avatar.core",
+  "version": "0.1.0",
+  "displayName": "Holostudio Avatar Core",
+  "description": "Shared avatar contract: IAvatarInstance, capability registry, facets, derived outputs, avatar reference and its dependency-free serialiser. Contract only; shared with the editor project.",
+  "unity": "6000.3",
+  "author": {
+    "name": "holostudio"
+  }
+}
