@@ -1,0 +1,94 @@
+---
+doc_id: budgets-tests
+depends_on: [all]
+provides: [budgets, invariants, acceptance]
+---
+
+# 10 — Budgets, Invariants and Acceptance
+
+## 10.1 Runtime budgets
+
+Reference device: a mid-tier phone roughly three years old. **Not a flagship** —
+budgets are about sustained load, and a flagship will not reveal the problem.
+
+| Metric | `mid` tier | Notes |
+|---|---|---|
+| Frame rate | 30 FPS sustained | Measured at minute 15, not minute 1 |
+| Triangles, avatar | ≤ 30k, top LOD | Baked mesh, welded clothing |
+| LOD levels | ≥ 2 | |
+| Texture set per character | ≤ 2048, PBR separated | |
+| Draw calls, avatar + presentation | ≤ 5 | |
+| Particles alive | ≤ 200 (`mid`), ≤ 400 (`high`) | |
+| Presentation cost | ≤ 1.5 ms/frame at full intensity | |
+| Build size | ≤ 200 MB with two bundled characters | Direct factor in install conversion |
+| Character bundle | ≤ 25 MB | Downloaded on demand |
+| Launch to first placement | ≤ 60 s including onboarding | |
+| Memory, single avatar in scene | ≤ 220 MB total | |
+
+## 10.2 Thermal policy
+
+The reference case is a **15-minute continuous session with the camera running.**
+A configuration holding 30 FPS for 60 seconds and then throttling has failed.
+
+Measure at minute 1, 5 and 15. Report the minute-15 figure as the result.
+
+Degradation order, fixed: particle count → tear bands and dropout → LOD 1 →
+occlusion off → particles off. Never degrade by removing transparency, scanlines
+or rim emission — those are the product identity.
+
+## 10.3 Invariants
+
+| # | Invariant | Verified by |
+|---|---|---|
+| I1 | No consumer branches on avatar type outside `app.shell` construction | CI static check |
+| I2 | `avatar.presentation` references only `avatar.core` | CI assembly check |
+| I3 | A declared capability works fully; no silent degradation | T-CAP-1 |
+| I4 | Adding a character requires no store release | T-CAT-1 |
+| I5 | Entitlements resolve identically regardless of purchase channel | T-ENT-1 |
+| I6 | Purchases survive reinstall and device change | T-ENT-2 |
+| I7 | Analytics failure never affects behaviour | T-ANA-1 |
+| I8 | Every character passes import validation before entering the catalog | build gate |
+| I9 | Contact shadow is present in every presentation mode | T-AR-1 |
+
+## 10.4 Acceptance tests
+
+**Content**
+- T-CHR-1 Every character, every outfit, every pose in its `available_poses[]`:
+  visual check for weld artefacts, shoulder slumping and clipping.
+- T-CHR-2 No albedo contains baked lighting (`06` §6.4).
+
+**Presentation**
+- T-PRE-1 Glitch fires correctly for each named input, independently.
+- T-PRE-2 Simultaneous inputs combine by `max`, never compounding.
+- T-PRE-3 `solid` mode ignores every glitch input.
+- T-PRE-4 Particle intersection triggers glitch on the correct body region.
+
+**AR**
+- T-AR-1 Scale anchors to the floor plane, not to the hit point; contact shadow
+  present at every scale.
+- T-AR-2 Tracking loss freezes the avatar and shows a hint; no drift.
+- T-AR-3 `unsupported` devices state so at launch and do not proceed.
+
+**Commerce**
+- T-ENT-1 Grant via each channel; rights identical.
+- T-ENT-2 Reinstall, restore, verify all items.
+- T-CAT-1 Add a character server-side; it appears without a client update.
+
+**Capability model**
+- T-CAP-1 For each undeclared capability, the corresponding UI is absent and the
+  corresponding API path is unreachable.
+- T-CAP-2 Introduce a stub second avatar source with a different capability set;
+  the application runs unchanged.
+
+T-CAP-2 is the most important test in this document. It is the proof that the
+editor project's avatars can arrive later as content rather than as a rewrite.
+
+## 10.5 Definition of done
+
+1. All invariants verified in CI.
+2. Acceptance matrix green on the reference device.
+3. Soft launch in two or three regions with the full analytics set reporting.
+4. Eight characters in the catalog, one of them added server-side after release
+   to prove the drop cadence.
+5. Hypothesis H2 answered with real numbers; H1, H3, H4 instrumented and
+   accumulating.
