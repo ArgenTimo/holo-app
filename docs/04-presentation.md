@@ -22,12 +22,26 @@ identical.
 
 | Mode | Description | Default |
 |---|---|---|
-| `hologram` | Semi-transparent, scanlines, rim emission, chromatic separation, susceptible to glitch | **Yes** |
+| `hologram` | Tinted albedo, semi-transparent, scanlines, rim emission, chromatic separation, susceptible to glitch | **Yes** |
 | `solid` | Opaque, standard lit shading, glitch inputs ignored | No |
 
 `solid` exists as a user setting from day one. It must not be presented as
 "disabling an effect" but as a presentation choice — the hologram is permanent
 product identity, not a temporary stand-in that later gets removed.
+
+### 4.2.1 The hologram shows the character's albedo
+
+In `hologram` mode the avatar's albedo is visible, **desaturated toward the
+accent colour** by a configurable amount (default 0.5–0.65). Rim, scanlines and
+emission are layered on top.
+
+Reason — a product decision, not a stylistic one: the catalog sells characters
+and outfits that must look different. A pure Fresnel silhouette in the accent
+colour makes all characters indistinguishable, and an outfit variant — a separate
+SKU — invisible. The albedo carries the face and the outfit.
+
+Consequence: texture blink (`03` §3.7) works normally in hologram mode. Folding
+blink into the flicker is an optional configuration, not a requirement.
 
 ## 4.3 Glitch inputs
 
@@ -56,11 +70,58 @@ intensity = clamp01(base + events * w_event + sustained * w_sustained)
 `max` over events, not sum: simultaneous events must not compound into a seizure.
 Weights are configuration, not constants.
 
+### Input classes
+
+Inputs belong to one of two classes. The class decides what the producer reports.
+
+| Class | Inputs | Producer reports |
+|---|---|---|
+| **Instant** | `touch_proximity`, `particle_intersection` | An impulse (with strength in `[0,1]`) |
+| **Held** | `outfit_change`, `rebuild`, `thermal` | A level in `[0,1]` held for as long as the condition is true, and released when it ends |
+
+`idle_flicker` is neither: it is a configured baseline, not produced by an event.
+`scene_intersection` (reserved, §4.7) is not yet classified.
+
+**The mixer owns every envelope, never the producer.** Producers report raw
+impulses and levels; attack, release, plateau and peak shapes live in one
+configuration asset. Reason: envelope tuning spread across five producers drifts
+apart and cannot be tuned as one effect.
+
+Envelope shapes:
+
+- **Instant:** sharp attack, soft release, total 0.2–0.8 s.
+- **Held event (`outfit_change`, `rebuild`):** a peak at start, a **low plateau**
+  for the whole duration, and a second peak at the end. The plateau covers a
+  long swap without fatigue; the final peak reads as "done".
+- **`thermal`:** slow follow of the level, no peaks; it feeds the `sustained`
+  term, not `events`.
+
 ### Rule against noise
 
-A glitch on every interaction becomes background within one session. Events are
-**transient and rare**: 0.2–0.8 s with a sharp attack and a soft release. Only
+A glitch on every interaction becomes background within one session. Instant
+events are **transient and rare**: 0.2–0.8 s with a sharp attack and a soft
+release. Held events stay low between their start and end peaks. Only
 `idle_flicker` is continuous, and it sits near the perception threshold.
+
+### Spatial localisation
+
+A single scalar intensity is not enough: an intersection must glitch the part of
+the body it hits.
+
+- The intersection producer reports **up to four points in object space**, each
+  with a radius (metres).
+- The shader computes a falloff by distance from those points: the spatial mask.
+- The global intensity from the combination above is **multiplied** by the mask.
+- Works on any mesh with no extra vertex data (§4.1).
+
+Region labels (`head`, `torso`, `arms`, `legs`; `03` §3.3.2) are for reporting,
+tests and analytics. The visual uses points only.
+
+**Not yet defined:** whether the mask multiplies the whole intensity or only the
+`particle_intersection` contribution. Multiplying the whole intensity by a mask
+that is zero away from the points would also localise `idle_flicker`, `rebuild`
+and `touch_proximity`, and would suppress them entirely when no points are
+active.
 
 ## 4.4 Visual components
 
@@ -68,10 +129,11 @@ All parameters live in a configuration asset, tunable without recompiling.
 
 | Component | Implementation | Driven by |
 |---|---|---|
+| Tinted albedo | Albedo desaturated toward the accent colour, amount configurable (§4.2.1) | mode |
 | Transparency | Fresnel-weighted alpha; edges more opaque than the centre | mode |
 | Scanlines | Screen-space or object-space horizontal bands, slowly scrolling | mode |
 | Rim emission | Fresnel emission in the accent colour | mode |
-| Chromatic separation | Per-channel UV offset, amplitude follows intensity | intensity |
+| Chromatic separation | Per-channel offset of the **procedural layers only** (Fresnel, rim, scanlines); the albedo is not split. Amplitude follows intensity | intensity |
 | Vertex displacement | Position offset along normal inside a moving noise band | intensity |
 | Tear bands | Horizontal slices displaced laterally, appearing above a threshold | intensity, high range |
 | Colour shift | Hue drift toward the accent under load | `thermal` specifically |
@@ -115,7 +177,10 @@ zero, sharing rate is high, and the result is the single most recognisable frame
 the product can produce.
 
 Intersection detection: particles test against a small set of capsule colliders
-derived from the avatar's bones. No per-vertex work.
+derived from the avatar's bones. No per-vertex work. The capsules come from the
+avatar's derived outputs (`03` §3.3.2), each labelled with a body region. A hit
+produces an impulse, an object-space point with radius for the spatial mask
+(§4.3), and the region label of the capsule hit.
 
 ## 4.7 Reserved: scene intersection
 
@@ -136,7 +201,7 @@ still required to suppress false triggers in empty space.
 | Constraint | Value |
 |---|---|
 | Additional draw calls | ≤ 1 (transparent pass) |
-| Additional texture samples | ≤ 2 (noise, scanline) |
+| Additional texture samples | ≤ 2 (noise, scanline). Chromatic separation adds **zero** samples because it splits procedural layers only. Splitting the albedo (+2 samples) may be reconsidered only after `high`-tier device measurements |
 | Full-screen passes | **0** — all effects are object-space |
 | Particle count, mobile | ≤ 400 alive |
 | Cost ceiling | ≤ 1.5 ms/frame on the reference device at full intensity |

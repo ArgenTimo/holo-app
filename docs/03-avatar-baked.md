@@ -30,24 +30,112 @@ material.skin_tint      only if the character was authored with a tint mask
 A capability absent here is absent in the interface. Declaring one that half-works
 is the failure this model exists to prevent.
 
+The capabilities a character has are **declared in its catalog entry** (§3.9),
+never derived from the avatar's type or source.
+
+### 3.2.1 Capabilities are queried, never matched
+
+The only way to consume capabilities is a membership query:
+`capabilities.Has(capability)`. The set is a set, not a discriminator.
+
+FORBIDDEN: a `switch` over capabilities, iterating the full list to choose
+behaviour, or any code that must be edited when a capability is added.
+
+Reason: exhaustive matching turns every addition into a breaking change for both
+projects. With queries only, a consumer that does not know a new capability
+simply never asks for it. Verified by a CI static check (`10` I10).
+
+### 3.2.2 Versioning the capability list
+
+The list of capability identifiers is closed and lives in `avatar.core`. It
+currently contains the thirteen identifiers named above (four declared for baked
+avatars, nine not declared).
+
+| Change | Version impact | Allowed |
+|---|---|---|
+| Add a capability | minor, non-breaking | Yes |
+| Remove a capability | — | **No.** Mark it deprecated; it stays in the list |
+| Change the meaning of an existing capability | major | Only as a recorded decision; treat as a design error |
+
 ## 3.3 Character record
 
 What the user owns and configured. Small, serialisable, forward-compatible.
 
+The record is split by owner (`02-architecture.md` §2.7). This section specifies
+the part owned by `avatar.core`: the **avatar reference**. Placement (`app.ar`)
+and presentation choice (`app.shell`) are specified by those modules when built
+(S3 and S5); **their wire format is not yet defined.**
+
+Design note: the avatar reference is deliberately shaped like a reduced version
+of the editor's character vector. When the two sources coexist, the shell handles
+one reference type with an optional parameter payload, not two unrelated formats.
+
+### 3.3.1 Avatar reference — wire format
+
+> Status: **proposed**, part of the `avatar.core` contract draft awaiting
+> approval. Normative once approved.
+
 ```jsonc
 {
-  "record_version": 1,
+  "ref_version": 1,
+  "source": "baked",
   "character_id": "hc_012",
   "outfit_id": "hc_012_casual",
   "pose_id": "pose_stand_03",
-  "presentation": { "mode": "hologram", "tint": 0.0 },
-  "placement": { "scale": 0.62, "yaw": 1.04 }
+  "parameters": null
 }
 ```
 
-Design note: this record is deliberately shaped like a reduced version of the
-editor's character vector. When the two sources coexist, the shell handles one
-record type with an optional parameter payload, not two unrelated formats.
+| Key | Type | Required | Meaning |
+|---|---|---|---|
+| `ref_version` | integer ≥ 1 | yes | Format version of this object. Current: `1` |
+| `source` | string | yes | Avatar source identifier. Read only by `app.shell` construction |
+| `character_id` | string, non-empty | yes | Catalog character identifier |
+| `outfit_id` | string, non-empty | yes | Outfit identifier within the character |
+| `pose_id` | string, non-empty | yes | Pose identifier, resolved by the implementation |
+| `parameters` | any JSON value or `null` | no | Opaque parameter payload. Unused in pre-MVP; reserved for the editor source. Never interpreted by `avatar.core` |
+
+Rules:
+
+1. Encoding: UTF-8 JSON object, `snake_case` keys. Member order is not
+   significant and not preserved.
+2. **Unknown members are preserved** on round-trip, with their values unchanged
+   (compared as JSON values, not as bytes). Applies to the reference object and
+   everything inside `parameters`.
+3. **`ref_version` newer than supported:** the reference loads, is marked
+   *read-only*, every member (known and unknown) is preserved on write, and the
+   shell shows an update hint. It is never silently dropped or downgraded.
+4. Missing required key, wrong type, or `ref_version` < 1: the reference is
+   *invalid*. Loading reports an error value; it never throws to the caller and
+   never crashes.
+5. The serialiser is an implementation detail (`02` §2.3 rule 1). This table is
+   the contract; a serialiser change that alters it is a defect.
+
+### 3.3.2 Derived outputs
+
+What an avatar instance reports about itself after it is built. Consumed by the
+presentation layer (colliders) and later by AR (dimensions). All quantities are
+in metres.
+
+| Field | Present when | Baked avatar |
+|---|---|---|
+| `dimensions` | always | `total_height_m`, `shoulder_width_m` |
+| `colliders` | always | capsules on bones, each **labelled with a body region** |
+| `physics` | `cloth.secondary_motion` | absent |
+| `compliance` | `interact.hand` | absent |
+| `bone_scale_table` | `body.edit` | absent |
+| `measurements` | `measure.metric` | absent |
+
+A field governed by a capability is present **if and only if** the capability is
+declared. Consumers check the capability, never the field's nullness alone.
+
+Body regions — a closed set of four: `head`, `torso`, `arms`, `legs`. Every
+capsule carries exactly one. The label exists for reporting, testing and analytics
+(which region an intersection hit); the visual effect is driven by intersection
+points, not by labels (`04-presentation.md` §4.6).
+
+The internal shape of `physics`, `compliance`, `bone_scale_table` and
+`measurements` is defined by the editor project and **is not specified here.**
 
 ## 3.4 Outfit variants
 
@@ -123,3 +211,40 @@ tool, not by review.
 | `BLINK_PRESENT` | Blink region authored |
 | `POSE_VALIDATED` | Every pose in `available_poses[]` visually checked on this character |
 | `LICENCE_DECLARED` | Source and rights declaration recorded — see `06` §6.6 |
+
+## 3.9 Catalog entry
+
+The catalog is data (`02` §2.5). This section lists what a manifest must carry
+for a character. Delivery and hosting are specified in S5.
+
+Manifest level:
+
+| Field | Meaning |
+|---|---|
+| `manifest_version` | Format version of the manifest itself. Independent of `catalog_version` |
+| `catalog_version` | Content revision. Recorded on every analytics event (`09` §9.3) |
+| `characters[]` | Entries below |
+
+Per character:
+
+| Field | Meaning |
+|---|---|
+| `character_id` | Stable identifier, matches the avatar reference |
+| `capabilities[]` | Declared capability identifiers (§3.2). **The source of truth** for what this character can do |
+| `min_app_version` | Oldest client able to render this entry. An older client shows the entry as unavailable and never loads it |
+| `outfits[]` | Each: `outfit_id`, `kind` = `mesh` \| `texture` (§3.4) |
+| `available_poses[]` | Pose identifiers validated for this character (§3.5) |
+| `bundle_ref` | Location of the asset bundle |
+| `content_hash` | Hash of the bundle; cache key and integrity check |
+
+Rules:
+
+- An unknown `manifest_version` degrades to "content unavailable", never to a
+  crash (`02` §2.5).
+- The catalog returns every entry regardless of ownership; filtering happens in
+  the shell (`02` §2.3 rule 5).
+
+**Not yet defined:** hash algorithm and encoding, the version string format for
+`min_app_version`, and whether a `mesh` outfit has its own bundle and hash. The
+S0 stub reads a local JSON file behind a source interface and does not decide
+these.

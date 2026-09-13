@@ -41,7 +41,7 @@ or rim emission — those are the product identity.
 | # | Invariant | Verified by |
 |---|---|---|
 | I1 | No consumer branches on avatar type outside `app.shell` construction | CI static check |
-| I2 | `avatar.presentation` references only `avatar.core` | CI assembly check |
+| I2 | Shared assemblies reference only their allowed set (`02` §2.3): `avatar.core` nothing, `avatar.presentation` only `avatar.core` | CI assembly check, fails by name |
 | I3 | A declared capability works fully; no silent degradation | T-CAP-1 |
 | I4 | Adding a character requires no store release | T-CAT-1 |
 | I5 | Entitlements resolve identically regardless of purchase channel | T-ENT-1 |
@@ -49,6 +49,7 @@ or rim emission — those are the product identity.
 | I7 | Analytics failure never affects behaviour | T-ANA-1 |
 | I8 | Every character passes import validation before entering the catalog | build gate |
 | I9 | Contact shadow is present in every presentation mode | T-AR-1 |
+| I10 | Capabilities are queried, never exhaustively matched (`03` §3.2.1) | CI static check |
 
 ## 10.4 Acceptance tests
 
@@ -61,7 +62,13 @@ or rim emission — those are the product identity.
 - T-PRE-1 Glitch fires correctly for each named input, independently.
 - T-PRE-2 Simultaneous inputs combine by `max`, never compounding.
 - T-PRE-3 `solid` mode ignores every glitch input.
-- T-PRE-4 Particle intersection triggers glitch on the correct body region.
+- T-PRE-4 Particle intersection triggers a **localised** glitch on the correct
+  body region. Passes when all hold for a particle crossing each of `head`,
+  `torso`, `arms`, `legs` in turn:
+  1. the detector reports the region label of the capsule actually crossed;
+  2. the spatial mask point lies within that capsule;
+  3. the mask at the hit point exceeds the mask at a point in a different region.
+  Run against the procedural skinned test mesh, no content required.
 
 **AR**
 - T-AR-1 Scale anchors to the floor plane, not to the hit point; contact shadow

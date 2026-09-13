@@ -11,6 +11,11 @@ provides: [modules, dependency_rules, package_layout, stack]
 **Unity 6.3+**, C#, URP. Targets: iOS and Android. Desktop is a development target
 only.
 
+**The URP version is pinned** in `Packages/manifest.json` and is not upgraded
+without a separate recorded decision. Reason: the hologram shader is hand-written
+HLSL (not Shader Graph), and hand-written URP shaders break across URP versions.
+An upgrade is a task with its own visual regression pass, never a side effect.
+
 The engine choice is driven by one requirement: the editor project delivers Unity
 packages, and its avatars must enter *this* application later without a rewrite.
 A natively written pre-MVP would make stage three a rewrite rather than a content
@@ -55,6 +60,12 @@ Enforced by assembly definitions, not by convention.
 
 1. `avatar.core` references **nothing** but Unity primitives. It contains
    interfaces and value types only, no behaviour.
+   - Serialisation of `avatar.core` types lives in a **separate assembly**,
+     `avatar.core.serialization`, in the same package. It may reference a JSON
+     library; `avatar.core` itself may not. Reason: rule 1 stays intact, and the
+     editor project can substitute its own serialiser. The wire format is
+     specified in `03-avatar-baked.md` §3.3 and is normative — a serialiser that
+     changes the bytes on the wire is a defect, not a refactor.
 2. `avatar.presentation` references `avatar.core` only. It must not reference
    `avatar.baked`, AR, catalog or commerce. It receives an `IAvatarInstance` and
    a set of glitch inputs and knows nothing else.
@@ -64,9 +75,26 @@ Enforced by assembly definitions, not by convention.
 5. **No module outside `app.commerce` knows what an entitlement is.** The catalog
    returns everything; filtering by ownership happens at the shell.
 
+### Shared package isolation — explicit check
+
+The compiler enforces rules 1–2 through asmdef references, but an asmdef can be
+edited to add a reference and the project still compiles. Therefore a CI check
+reads the asmdef files of `avatar.core`, `avatar.core.serialization` and
+`avatar.presentation` and **fails by name** if any reference points outside the
+allowed set:
+
+| Assembly | Allowed references |
+|---|---|
+| `avatar.core` | none (Unity engine modules only) |
+| `avatar.core.serialization` | `avatar.core`, the pinned JSON library |
+| `avatar.presentation` | `avatar.core`, URP runtime |
+
 ### FORBIDDEN
 
 - `if (avatar is BakedAvatar)` anywhere outside `app.shell` construction.
+- Exhaustive matching over capabilities (`switch` over the capability set,
+  enumerating all capabilities to decide behaviour). Capabilities are
+  **queried**, never matched — see `03-avatar-baked.md` §3.2.
 - Character-specific code in `avatar.presentation`.
 - Any compiled-in content list. See §2.5.
 - Entitlement checks inside `avatar.*`.
@@ -75,16 +103,28 @@ Enforced by assembly definitions, not by convention.
 
 ```
 Packages/
-  com.<org>.avatar.core/          Runtime/  (interfaces, capability set, value types)
-  com.<org>.avatar.presentation/  Runtime/  Shaders/  Config/
-  com.<org>.avatar.baked/         Runtime/  Editor/
+  com.holostudio.avatar.core/          Runtime/  Serialization/  Tests/
+  com.holostudio.avatar.presentation/  Runtime/  Shaders/  Config/  Tests/
+  com.holostudio.avatar.baked/         Runtime/  Editor/
 Assets/
   App/  AR/ Catalog/ Commerce/ Capture/ Engagement/ Analytics/ Shell/
 ```
 
+**Package identifier.** The org token is `holostudio`. It is deliberately **not**
+the commercial product name: package identifiers are expensive to change and the
+product name is expected to change before S6 (`11` §11.4 rule 5). Never derive a
+package identifier from the product name.
+
 `avatar.core` and `avatar.presentation` are shared with the editor project and
 must be consumable from a repository reference. Treat their public surface as
-versioned from day one.
+versioned from day one:
+
+- Each shared package has its own `package.json` version (semver) and its own
+  `CHANGELOG.md`, maintained **from the first commit**, not from extraction.
+- They live in this repository's `Packages/` until the editor project requests
+  them, then move to a separate `holo-shared` repository. With the isolation
+  check above and independent versioning, extraction is a folder move. At that
+  point each package gains its own `Documentation~/`.
 
 ## 2.5 Content is data, never build
 
@@ -109,3 +149,21 @@ for the second implementation, not just the first:
 - Nothing may assume welded clothing either.
 - Derived outputs are optional per capability, not a fixed structure.
 - Pose references are identifiers resolved by the implementation, not transforms.
+- All physical quantities in the contract are in **metres**. No alternative unit
+  appears anywhere in the contract.
+
+## 2.7 Where the character record lives
+
+The stored description of a user's character is split by responsibility. No
+module stores a field it does not own.
+
+| Part | Owner | Contents |
+|---|---|---|
+| Avatar reference | `avatar.core` | source, character, outfit, pose, optional opaque parameter payload |
+| Placement | `app.ar` | scale, yaw |
+| Presentation choice | `app.shell` | presentation mode, tint |
+
+Reason: `avatar.core` is shared with the editor project and must not know what
+placement in a room is; placement is an AR concept, and presentation mode is a
+user setting. The shell composes the three parts into one stored document; each
+part is versioned and round-tripped independently. Wire format: `03` §3.3.

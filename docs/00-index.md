@@ -48,7 +48,8 @@ invent.
 
 ## Non-negotiable rules
 
-1. **No consumer branches on avatar type.** Everything queries capabilities.
+1. **No consumer branches on avatar type.** Everything queries capabilities —
+   queries membership, never matches exhaustively (`03` §3.2.1).
    The editor project will deliver a second avatar source later; this rule is what
    makes that a content change rather than a rewrite.
 2. **A capability is declared only if it works fully.** There is no partial
