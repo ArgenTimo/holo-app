@@ -1,0 +1,17 @@
+{
+    "name": "Holostudio.App.Catalog",
+    "rootNamespace": "Holostudio.App.Catalog",
+    "references": [
+        "Holostudio.Avatar.Core",
+        "Holostudio.Avatar.Core.Serialization"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

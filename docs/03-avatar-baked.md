@@ -415,7 +415,14 @@ Rules:
 - The catalog returns every entry regardless of ownership; filtering happens in
   the shell (`02` §2.3 rule 5).
 
-**Not yet defined:** hash algorithm and encoding, the version string format for
-`min_app_version`, and whether a `mesh` outfit has its own bundle and hash. The
-S0 stub reads a local JSON file behind a source interface and does not decide
-these.
+- `min_app_version` is `MAJOR.MINOR.PATCH` (three decimal integers, no leading
+  zeros), compared numerically. An entry with a malformed value is skipped
+  (decision 0006).
+- A malformed manifest, an unsupported `manifest_version`, or a missing
+  `catalog_version` or `characters` makes the catalog content unavailable. A
+  malformed entry is skipped with a diagnostic and the rest loads; a duplicate
+  `character_id` keeps the first entry.
+
+**Not yet defined:** hash algorithm and encoding, and whether a `mesh` outfit has
+its own bundle and hash. The stub (`Assets/App/Catalog`, local JSON behind
+`ICatalogSource`) treats `bundle_ref` and `content_hash` as opaque strings.

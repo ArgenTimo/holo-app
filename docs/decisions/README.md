@@ -13,3 +13,4 @@ the record keeps the reasoning so the rule is not deleted later as an accident.
 | 0003 | [What test assemblies in shared packages may reference](0003-test-assembly-references.md) | 1 |
 | 0004 | [Spatial glitch: max per point](0004-spatial-max-per-point.md) | 2 — formula refinement, flagged |
 | 0005 | [Source implementations may name their own source id](0005-source-id-allowed-in-source-implementations.md) | 1 |
+| 0006 | [`min_app_version` format and catalog stub degradation](0006-min-app-version-format.md) | 1 — doc change flagged |

@@ -1,0 +1,29 @@
+{
+  "manifest_version": 1,
+  "catalog_version": "stub-2026-09-13",
+  "characters": [
+    {
+      "character_id": "dev_reference",
+      "capabilities": ["garment.baked_sets", "face.blink_texture", "pose.library"],
+      "min_app_version": "0.1.0",
+      "outfits": [
+        { "outfit_id": "dev_reference_default", "kind": "texture" },
+        { "outfit_id": "dev_reference_alt", "kind": "texture" }
+      ],
+      "available_poses": ["pose_stand_01", "pose_stand_02"],
+      "bundle_ref": "stub://dev_reference",
+      "content_hash": "stub"
+    },
+    {
+      "character_id": "dev_tinted",
+      "capabilities": ["garment.baked_sets", "pose.library", "material.skin_tint"],
+      "min_app_version": "0.1.0",
+      "outfits": [
+        { "outfit_id": "dev_tinted_default", "kind": "mesh" }
+      ],
+      "available_poses": ["pose_stand_01"],
+      "bundle_ref": "stub://dev_tinted",
+      "content_hash": "stub"
+    }
+  ]
+}
