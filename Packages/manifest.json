@@ -17,6 +17,7 @@
     "com.unity.modules.unitywebrequesttexture": "1.0.0"
   },
   "testables": [
+    "com.holostudio.avatar.baked",
     "com.holostudio.avatar.core",
     "com.holostudio.avatar.presentation"
   ]

@@ -336,6 +336,11 @@ character's set rather than fixed.
 
 Store per character: `available_poses[]`. The shared library is filtered by it.
 
+Mechanism: a pose is stored as Humanoid muscle values plus body position and
+rotation (`BakedPose`) and applied with `HumanPoseHandler` each frame; the model's
+Animator is disabled. Muscle space is what lets one library apply to every
+character mapped to Unity Humanoid (decision 0007).
+
 ## 3.6 Idle animation
 
 Mandatory. A static figure reads as a mannequin and destroys the AR effect within
@@ -349,6 +354,12 @@ seconds.
 | Micro-gestures | 4–6 short clips, randomly interleaved | Prevents the loop from reading as a loop |
 | **Blink** | Texture, see §3.7 | |
 | Gaze at camera | Head and eye aim constraint toward the AR camera | Highest perceived-presence payoff per unit of cost in the product |
+
+Implementation status: breathing, weight shift and head turn are procedural layers
+on the baked pose, seeded per character. Gaze aims neck, head and eyes with clamped
+yaw (±55°) and pitch (±25°) and releases when the camera is behind the character.
+**Micro-gestures are not implemented** — they need clips (content); open item in
+decision 0007.
 
 ## 3.7 Blink without a face rig
 
@@ -382,6 +393,28 @@ tool, not by review.
 | `BLINK_PRESENT` | Blink region authored |
 | `POSE_VALIDATED` | Every pose in `available_poses[]` visually checked on this character |
 | `LICENCE_DECLARED` | Source and rights declaration recorded — see `06` §6.6 |
+
+Tool: `Holostudio > Baked > Validate Selected Character`
+(`BakedImportValidator`, package `com.holostudio.avatar.baked`). It also checks
+`TEXTURE_BUDGET` (every texture ≤ 2048, `10` §10.1).
+
+| Rule | How the tool checks it |
+|---|---|
+| `SKELETON_HUMANOID` | Valid Humanoid avatar on the prefab |
+| `TRI_BUDGET` | Triangles in LOD 0 of the base mesh and of every mesh outfit ≤ 30 000 |
+| `LOD_CHAIN` | `LODGroup` with ≥ 2 levels that have renderers |
+| `NO_BAKED_LIGHT` | **Recorded human check** (who, date) — not machine-verifiable; open item, decision 0007 |
+| `PBR_SEPARATE` | Albedo, normal and metallic/smoothness maps on every material (URP packs smoothness into the metallic map); open item, decision 0007 |
+| `SCALE_METRIC` | Feet at y = 0 ± 2 cm, height 0.5–2.5 m, facing +Z (Humanoid leg order) |
+| `BLINK_PRESENT` | Blink authored, closed offset non-zero, eye albedo used by a material |
+| `POSE_VALIDATED` | Every `available_poses[]` entry listed as visually validated on the definition |
+| `LICENCE_DECLARED` | Source, plan, date and rights summary non-empty |
+
+The baked source additionally refuses to build content that declares a capability
+it cannot honour (`material.skin_tint`, `cloth.secondary_motion`,
+`measure.metric`), blink without an authored region, `pose.library` without the
+listed poses, or a catalog outfit missing from the definition. The character is
+`ContentUnavailable`, never half-working.
 
 ## 3.9 Catalog entry
 

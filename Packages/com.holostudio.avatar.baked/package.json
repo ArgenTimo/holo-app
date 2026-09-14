@@ -1,0 +1,13 @@
+{
+  "name": "com.holostudio.avatar.baked",
+  "version": "0.1.0",
+  "displayName": "Holostudio Avatar Baked",
+  "description": "Baked avatars: one skinned mesh, one Humanoid skeleton, welded outfits, baked poses, procedural idle, texture blink, gaze at camera, and the import validation tool. Not shared with the editor project.",
+  "unity": "6000.3",
+  "author": {
+    "name": "holostudio"
+  },
+  "dependencies": {
+    "com.holostudio.avatar.core": "0.1.0"
+  }
+}

@@ -1,0 +1,19 @@
+{
+    "name": "Holostudio.Avatar.Baked.Editor",
+    "rootNamespace": "Holostudio.Avatar.Baked.Editor",
+    "references": [
+        "Holostudio.Avatar.Baked",
+        "Holostudio.Avatar.Core"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

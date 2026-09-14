@@ -31,7 +31,8 @@
   ],
 
   "restrictedAssemblies": [
-    { "name": "Holostudio.Avatar.Baked", "mayBeReferencedBy": ["Holostudio.App.Shell"] }
+    // The package's own editor tooling (import validation) is part of avatar.baked, not an app consumer.
+    { "name": "Holostudio.Avatar.Baked", "mayBeReferencedBy": ["Holostudio.App.Shell", "Holostudio.Avatar.Baked.Editor"] }
   ],
 
   "testAssemblies": {

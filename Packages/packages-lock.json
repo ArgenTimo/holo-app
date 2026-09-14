@@ -1,5 +1,13 @@
 {
   "dependencies": {
+    "com.holostudio.avatar.baked": {
+      "version": "file:com.holostudio.avatar.baked",
+      "depth": 0,
+      "source": "embedded",
+      "dependencies": {
+        "com.holostudio.avatar.core": "0.1.0"
+      }
+    },
     "com.holostudio.avatar.core": {
       "version": "file:com.holostudio.avatar.core",
       "depth": 0,
