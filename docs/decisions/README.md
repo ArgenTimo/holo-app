@@ -15,3 +15,6 @@ the record keeps the reasoning so the rule is not deleted later as an accident.
 | 0005 | [Source implementations may name their own source id](0005-source-id-allowed-in-source-implementations.md) | 1 |
 | 0006 | [`min_app_version` format and catalog stub degradation](0006-min-app-version-format.md) | 1 — doc change flagged |
 | 0007 | [Baked avatar implementation choices](0007-baked-implementation.md) | 1, with three open items for the owner |
+| 0008 | [Entitlement model: SKU-only ownership, channel as data](0008-entitlement-model.md) | 1, touches irreversible decision 2 — flagged; three open items |
+| 0009 | [Analytics event schema and isolation](0009-analytics-event-schema.md) | 1 — doc change flagged |
+| 0010 | [Daily pull and capture limit: day boundary, held items, clock changes](0010-daily-pull-and-capture-day.md) | 2 — user-visible, provisional, flagged |

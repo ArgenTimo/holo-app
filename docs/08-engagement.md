@@ -62,6 +62,13 @@ One free pull per day. **Accumulates up to five and never expires.**
 No paid pulls in pre-MVP. Paid random outcomes change the payment-processing
 profile and the regulatory surface, and belong in a separate contour entirely.
 
+Mechanics (decision 0010, provisional pending owner review; `Assets/App/Engagement`):
+a day is the device's local calendar date; first launch has one pull; items already
+held are excluded from the draw and the displayed odds are the odds used; if nothing
+is left to win the pull is not consumed; moving the clock backwards accrues nothing.
+The pool is data (`pull_pool.json`) and rejects characters and mesh variants. The
+five-a-day capture limit rolls over on the same day boundary.
+
 ## 8.6 Notifications
 
 New content available, and pulls accumulated. That is the complete list.

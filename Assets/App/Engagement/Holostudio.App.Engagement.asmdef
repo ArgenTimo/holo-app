@@ -1,0 +1,16 @@
+{
+    "name": "Holostudio.App.Engagement",
+    "rootNamespace": "Holostudio.App.Engagement",
+    "references": [
+        "Holostudio.Avatar.Core.Serialization"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

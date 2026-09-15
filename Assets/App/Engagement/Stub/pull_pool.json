@@ -1,0 +1,9 @@
+{
+  "pool_version": 1,
+  "entries": [
+    { "item": "pose_stand_02", "kind": "pose", "rarity": "common", "weight": 40 },
+    { "item": "outfit_dev_reference_alt", "kind": "outfit_texture", "rarity": "uncommon", "weight": 25 },
+    { "item": "weather_dust", "kind": "weather_preset", "rarity": "uncommon", "weight": 20 },
+    { "item": "weather_snow", "kind": "weather_preset", "rarity": "rare", "weight": 15 }
+  ]
+}
