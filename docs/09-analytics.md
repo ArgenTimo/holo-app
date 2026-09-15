@@ -42,3 +42,10 @@ item to make next, from data rather than taste.
 - Every event carries device tier, app version and catalog version — without
   catalog version, content-related regressions cannot be attributed.
 - Analytics failure never affects application behaviour.
+
+Mechanism (decision 0009, `Assets/App/Analytics`): an explicit schema lists every
+event and property with its type; anything else is dropped on the device. Open
+parameter names are fixed there — `duration_s` (seconds) for durations;
+`frame_ms_p50`, `frame_ms_p90`, `frame_ms_p99` and `minute` for `fps_sample`;
+`reason` for `asset_download_failed`. `Track` and `Flush` never throw, the queue
+is bounded, and a failed batch is discarded. The SDK adapter is not built.

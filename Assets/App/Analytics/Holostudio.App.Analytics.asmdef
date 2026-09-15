@@ -1,0 +1,14 @@
+{
+    "name": "Holostudio.App.Analytics",
+    "rootNamespace": "Holostudio.App.Analytics",
+    "references": [],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
