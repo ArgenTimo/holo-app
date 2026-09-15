@@ -26,6 +26,20 @@ Rules: entitlement checks live only in `app.commerce`; the catalog returns all
 content and is filtered at the shell; restore purchases works before any account
 linkage.
 
+Mechanics (decision 0008, `Assets/App/Commerce`):
+
+- An SKU is owned if it is free tier, has a grant, or is contained transitively in
+  a granted bundle. Ownership never reads the channel.
+- `channel` is an open string identifier; a new channel is a new value.
+- A grant is idempotent by (channel, transaction id).
+- SKU kinds, free-tier flags and bundle contents are data (`skus.json`,
+  `skus_version` 1). Prices are store configuration.
+- A grant is never dropped; one for an SKU absent from the catalog grants nothing
+  until the SKU returns.
+
+**Not yet defined:** refund and revocation behaviour, merging an anonymous
+installation's grants into an account, the server of record.
+
 ## 7.2 Account
 
 Minimal but real. Email or platform provider, purchase sync across devices.

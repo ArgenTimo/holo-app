@@ -1,0 +1,16 @@
+{
+    "name": "Holostudio.App.Commerce",
+    "rootNamespace": "Holostudio.App.Commerce",
+    "references": [
+        "Holostudio.Avatar.Core.Serialization"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
