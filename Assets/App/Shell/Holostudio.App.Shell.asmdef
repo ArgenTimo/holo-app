@@ -1,0 +1,20 @@
+{
+    "name": "Holostudio.App.Shell",
+    "rootNamespace": "Holostudio.App.Shell",
+    "references": [
+        "Holostudio.Avatar.Core",
+        "Holostudio.Avatar.Presentation",
+        "Holostudio.Avatar.Baked",
+        "Holostudio.App.Catalog",
+        "Holostudio.App.Analytics"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
