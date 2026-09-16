@@ -23,3 +23,4 @@ the record keeps the reasoning so the rule is not deleted later as an accident.
 | 0013 | [The shared packages' public surface is recorded and compared](0013-public-surface-baseline.md) | 1 — a check, recorded |
 | 0014 | [Plane revisions and the length of the search belong to the AR interface](0014-plane-updates-and-search-duration.md) | 2 — interface additions, flagged |
 | 0015 | [The launch-to-placement metric leaves the device as one number](0015-placement-metric-on-the-event.md) | 2 — schema addition, flagged |
+| 0016 | [Modules return states, the shell holds the words](0016-where-user-facing-copy-lives.md) | 1 — copy and thresholds given by the owner |

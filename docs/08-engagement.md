@@ -98,3 +98,40 @@ welcome (1 screen)  ->  pick 1 of 2 characters  ->  camera permission
 ```
 
 Target: **under 60 seconds from launch to first placed avatar.**
+
+### While the app is looking for a floor
+
+Three states, timed from entering AR rather than from launching the app.
+
+| Elapsed | What is shown |
+|---|---|
+| 0–4 s | «Наведите камеру на пол» |
+| 4–12 s | «Медленно поводите телефоном из стороны в сторону» |
+| 12 s onward | «Нужно больше света и деталей на полу. Попробуйте другое место» |
+
+A typical detection lands inside the first window, so most users read one message
+and never see it change. The second gives something to do instead of repeating the
+first. The third appears once patience has stopped being the problem and asks for
+different conditions.
+
+The change between them is gradual, never a jump — an abrupt swap reads as an error.
+No progress indicator and no percentage: there is no progress to report, and a false
+one irritates more than its absence. After the third message nothing changes again
+and nothing is offered to press: the application does not give up on the user's
+behalf.
+
+### 8.8 What the application may say
+
+**The application never blames the user, and never promises what it does not
+control.** Not "you did it wrong", not "we will let you know", not "coming soon".
+
+This holds for every text in the product, not only the ones written down here. Two
+consequences worth stating, because they are where the rule is usually broken:
+
+- A state the user cannot fix is described as a condition, not as a failure. The
+  words "ошибка", "не удалось" and "проблема" do not appear in a message caused by a
+  room being dark or a device being old.
+- An unsupported device is told **at launch**, before onboarding, with no technical
+  reason and no promise. "Пока не поддерживается" — the word "пока" stays, because
+  the list of devices does grow; but nothing is offered that we may fail to deliver,
+  including a notification when it does.
