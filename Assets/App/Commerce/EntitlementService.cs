@@ -85,11 +85,8 @@ namespace Holostudio.App.Commerce
         /// <summary>Raised when the set of owned SKUs changes.</summary>
         public event Action OwnershipChanged;
 
-        public bool Owns(Sku sku)
-        {
-            if (_catalog.TryGet(sku, out var definition) && definition.FreeTier) return true;
-            return _owned.Contains(sku);
-        }
+        /// <summary>Whether this exact SKU was granted, directly or inside a granted bundle.</summary>
+        public bool Owns(Sku sku) => _owned.Contains(sku);
 
         /// <summary>
         /// Whether a catalog item is unlocked: any one of the SKUs that unlock it is owned. An empty list means the item

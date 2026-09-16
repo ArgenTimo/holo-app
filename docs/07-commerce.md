@@ -32,8 +32,11 @@ Mechanics (decision 0008, `Assets/App/Commerce`):
   a granted bundle. Ownership never reads the channel.
 - `channel` is an open string identifier; a new channel is a new value.
 - A grant is idempotent by (channel, transaction id).
-- SKU kinds, free-tier flags and bundle contents are data (`skus.json`,
-  `skus_version` 1). Prices are store configuration.
+- SKU kinds and bundle contents are data (`skus.json`, `skus_version` 1). Prices
+  are store configuration.
+- **Free content has exactly one expression**: an empty `unlocked_by[]` on the item
+  (`03` §3.9). The SKU catalog has no free flag — two ways to say "free" would
+  disagree, and did (decision 0012).
 - A grant is never dropped; one for an SKU absent from the catalog grants nothing
   until the SKU returns.
 

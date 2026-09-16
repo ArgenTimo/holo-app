@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using Holostudio.App.Shell;
 using Holostudio.Avatar.Core;
 using Holostudio.Avatar.Presentation;
 using UnityEngine;
@@ -22,6 +23,11 @@ namespace Holostudio.App.Dev
         private HologramPresenter _presenter;
         private ThermalProducer _thermal;
         private WeatherSystem _weather;
+        private SandboxSession _session;
+        private PresentationAnalyticsBridge _presentationAnalytics;
+        private string _promoCode = "HOLO-RAIN";
+        private Vector2 _collectionScroll;
+        private bool _showCollection;
         private readonly Queue<string> _log = new Queue<string>();
 
         private void Start()
@@ -55,9 +61,24 @@ namespace Holostudio.App.Dev
             _weather = gameObject.AddComponent<WeatherSystem>();
             _weather.Configure(_presenter);
             _weather.Intersected += hit => { if (Random.value < 0.05f) Log($"hit {hit.Region}"); };
+
+            try
+            {
+                _session = SandboxSession.Create(Application.dataPath);
+                _presentationAnalytics = new PresentationAnalyticsBridge(_presenter, _session.Analytics);
+            }
+            catch (System.Exception e)
+            {
+                Log("catalog/commerce stubs unavailable: " + e.Message);
+            }
         }
 
-        private void OnDestroy() => _avatar?.Dispose();
+        private void OnDestroy()
+        {
+            _presentationAnalytics?.Dispose();
+            _session?.Analytics.Flush();
+            _avatar?.Dispose();
+        }
 
         private void OnGUI()
         {
@@ -93,6 +114,55 @@ namespace Holostudio.App.Dev
 
             GUILayout.Space(6);
             foreach (var line in _log) GUILayout.Label(line);
+            GUILayout.EndArea();
+
+            DrawProductPanel();
+        }
+
+        /// <summary>Catalog, collection, pulls, promo codes and capture — the product loop without AR.</summary>
+        private void DrawProductPanel()
+        {
+            if (_session == null) return;
+
+            GUILayout.BeginArea(new Rect(Screen.width - 330, 10, 320, Screen.height - 20), GUI.skin.box);
+            GUILayout.Label($"Daily pulls: {_session.Pulls.Available}   photo unlock: {(_session.PhotoUnlocked ? "yes" : "no")}");
+
+            if (GUILayout.Button("Pull")) _session.Pull();
+            if (GUILayout.Button("Take photo"))
+            {
+                var outcome = _session.TakePhoto(viewCamera != null ? viewCamera : Camera.main, Screen.width, Screen.height,
+                    System.IO.Path.Combine(Application.temporaryCachePath, "holo_photo.png"));
+                if (outcome.Photo != null) Destroy(outcome.Photo);
+            }
+
+            GUILayout.BeginHorizontal();
+            _promoCode = GUILayout.TextField(_promoCode);
+            if (GUILayout.Button("Redeem", GUILayout.Width(70))) _session.Redeem(_promoCode);
+            GUILayout.EndHorizontal();
+
+            if (GUILayout.Button(_showCollection ? "Hide collection" : "Show collection"))
+            {
+                _showCollection = !_showCollection;
+                if (_showCollection) _session.OpenCollection();
+            }
+
+            if (_showCollection)
+            {
+                _collectionScroll = GUILayout.BeginScrollView(_collectionScroll, GUILayout.Height(220));
+                foreach (var item in _session.Collection())
+                {
+                    GUILayout.BeginHorizontal();
+                    GUILayout.Label(item.Owned ? item.Id : "▮ " + item.Id); // silhouette for what is not owned yet
+                    if (!item.Owned && item.UnlockedBy.Count > 0 && GUILayout.Button("how to get", GUILayout.Width(90)))
+                        _session.TapLockedItem(item);
+                    GUILayout.EndHorizontal();
+                }
+
+                GUILayout.EndScrollView();
+            }
+
+            GUILayout.Space(6);
+            foreach (var line in _session.Log) GUILayout.Label(line);
             GUILayout.EndArea();
         }
 

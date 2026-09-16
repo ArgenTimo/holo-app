@@ -34,6 +34,11 @@ whether the daily pull's calendar-date boundary is exploitable.
 
 ## Consequences
 
+- **The SKU-level `free_tier` flag from decision 0008 is removed.** With
+  `unlocked_by[]` on the item, an empty list means free, so the flag was a second
+  way to say the same thing — and the two disagreed in the stub data, marking a
+  character free in the SKU catalog while the catalog entry sold it. `Owns` is now
+  purely grant-based; `OwnsAny(empty)` is what "free" means.
 - Ownership is a question about the item, not about a purchase.
 - Bad: the 20-hour rule can delay a pull for a user who plays at, say, 23:00 and
   then at 08:00 the next day. They keep the pull; it accrues later that day.

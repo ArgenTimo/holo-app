@@ -18,20 +18,16 @@ namespace Holostudio.App.Commerce
 
     public sealed class SkuDefinition
     {
-        public SkuDefinition(Sku sku, SkuKind kind, bool freeTier, IReadOnlyList<Sku> contents)
+        public SkuDefinition(Sku sku, SkuKind kind, IReadOnlyList<Sku> contents)
         {
             Sku = sku;
             Kind = kind;
-            FreeTier = freeTier;
             Contents = contents ?? Array.Empty<Sku>();
             if (kind != SkuKind.Bundle && Contents.Count > 0) throw new ArgumentException("only bundles have contents", nameof(contents));
         }
 
         public Sku Sku { get; }
         public SkuKind Kind { get; }
-
-        /// <summary>Owned by every account without a grant (07 §7.4).</summary>
-        public bool FreeTier { get; }
 
         /// <summary>For a bundle: the SKUs it grants.</summary>
         public IReadOnlyList<Sku> Contents { get; }
@@ -45,7 +41,9 @@ namespace Holostudio.App.Commerce
 
     /// <summary>
     /// SKU catalog as data. Adding an SKU is a data change, like adding a character (02 §2.5). Format:
-    /// <c>{"skus_version":1,"skus":[{"sku":"…","kind":"character","free_tier":false,"contents":[]}]}</c>.
+    /// <c>{"skus_version":1,"skus":[{"sku":"…","kind":"character","contents":[]}]}</c>.
+    /// Free content is not expressed here: an item is free when its <c>unlocked_by[]</c> is empty (03 §3.9,
+    /// decision 0012), so "free" has exactly one place to live.
     /// </summary>
     public sealed class JsonSkuCatalog : ISkuCatalog
     {
@@ -157,7 +155,6 @@ namespace Holostudio.App.Commerce
             if (span.Kind != JsonKind.Object || !JsonScanner.TryReadObject(json, span, true, out var members, out _)) return null;
 
             string sku = null, kind = null;
-            var free = false;
             var contents = new List<Sku>();
             foreach (var member in members)
             {
@@ -168,9 +165,6 @@ namespace Holostudio.App.Commerce
                         break;
                     case "kind":
                         if (member.Value.Kind == JsonKind.String) kind = JsonScanner.DecodeString(json, member.Value);
-                        break;
-                    case "free_tier":
-                        free = member.Value.Kind == JsonKind.True;
                         break;
                     case "contents":
                         if (member.Value.Kind != JsonKind.Array) { error = "contents_not_array"; return null; }
@@ -190,7 +184,7 @@ namespace Holostudio.App.Commerce
             if (parsedKind == SkuKind.Bundle && contents.Count == 0) { error = "empty_bundle:" + sku; return null; }
 
             error = null;
-            return new SkuDefinition(new Sku(sku), parsedKind, free, contents);
+            return new SkuDefinition(new Sku(sku), parsedKind, contents);
         }
     }
 }

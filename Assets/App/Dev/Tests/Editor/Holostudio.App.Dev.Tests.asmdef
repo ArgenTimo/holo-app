@@ -1,0 +1,30 @@
+{
+    "name": "Holostudio.App.Dev.Tests",
+    "rootNamespace": "Holostudio.App.Dev.Tests",
+    "references": [
+        "Holostudio.App.Dev",
+        "Holostudio.App.Shell",
+        "Holostudio.App.Catalog",
+        "Holostudio.App.Commerce",
+        "Holostudio.App.Engagement",
+        "Holostudio.App.Capture",
+        "Holostudio.App.Analytics",
+        "UnityEngine.TestRunner",
+        "UnityEditor.TestRunner"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "nunit.framework.dll"
+    ],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_INCLUDE_TESTS"
+    ],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

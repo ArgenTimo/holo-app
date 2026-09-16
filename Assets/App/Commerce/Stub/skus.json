@@ -1,14 +1,15 @@
 {
   "skus_version": 1,
   "skus": [
-    { "sku": "char_dev_reference", "kind": "character", "free_tier": true },
-    { "sku": "char_dev_tinted", "kind": "character", "free_tier": true },
-    { "sku": "char_dev_paid", "kind": "character", "free_tier": false },
-    { "sku": "outfit_dev_reference_alt", "kind": "outfit_texture", "free_tier": false },
-    { "sku": "weather_rain", "kind": "weather_preset", "free_tier": false },
-    { "sku": "weather_snow", "kind": "weather_preset", "free_tier": false },
-    { "sku": "photo_unlock", "kind": "photo_unlock", "free_tier": false },
-    { "sku": "bundle_starter", "kind": "bundle", "free_tier": false,
-      "contents": ["char_dev_paid", "weather_rain", "photo_unlock"] }
+    { "sku": "char_dev_tinted", "kind": "character" },
+    { "sku": "char_dev_paid", "kind": "character" },
+    { "sku": "outfit_dev_reference_alt", "kind": "outfit_texture" },
+    { "sku": "weather_rain", "kind": "weather_preset" },
+    { "sku": "weather_snow", "kind": "weather_preset" },
+    { "sku": "weather_dust", "kind": "weather_preset" },
+    { "sku": "pose_stand_02", "kind": "pose_pack" },
+    { "sku": "photo_unlock", "kind": "photo_unlock" },
+    { "sku": "bundle_starter", "kind": "bundle",
+      "contents": ["char_dev_tinted", "weather_rain", "photo_unlock"] }
   ]
 }

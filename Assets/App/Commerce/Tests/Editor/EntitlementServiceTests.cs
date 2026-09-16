@@ -13,7 +13,6 @@ namespace Holostudio.App.Commerce.Tests
         private static readonly DateTimeOffset Now = new DateTimeOffset(2026, 9, 15, 12, 0, 0, TimeSpan.Zero);
 
         private const string Catalog = @"{""skus_version"":1,""skus"":[
-            {""sku"":""char_free"",""kind"":""character"",""free_tier"":true},
             {""sku"":""char_paid"",""kind"":""character""},
             {""sku"":""weather_rain"",""kind"":""weather_preset""},
             {""sku"":""photo_unlock"",""kind"":""photo_unlock""},
@@ -53,16 +52,16 @@ namespace Holostudio.App.Commerce.Tests
             }
 
             foreach (var set in ownedSets) CollectionAssert.AreEqual(ownedSets[0], set);
-            CollectionAssert.AreEquivalent(new[] { "bundle_starter", "char_free", "char_paid", "photo_unlock", "weather_rain" }, ownedSets[0]);
+            CollectionAssert.AreEquivalent(new[] { "bundle_starter", "char_paid", "photo_unlock", "weather_rain" }, ownedSets[0]);
         }
 
         [Test]
-        public void Free_tier_is_owned_without_any_grant()
+        public void Nothing_is_owned_before_a_grant_and_free_lives_in_the_item_not_the_sku()
         {
             var service = new EntitlementService(Account, _catalog, _store);
 
-            Assert.IsTrue(service.Owns(new Sku("char_free")));
             Assert.IsFalse(service.Owns(new Sku("char_paid")));
+            Assert.IsTrue(service.OwnsAny(Array.Empty<Sku>()), "an item with no unlocking SKU is free (03 §3.9)");
         }
 
         [Test]
@@ -142,7 +141,6 @@ namespace Holostudio.App.Commerce.Tests
             var service = new EntitlementService(Account, _catalog, _store);
             var unlockedBy = new[] { new Sku("char_paid"), new Sku("bundle_starter") };
 
-            Assert.IsTrue(service.OwnsAny(Array.Empty<Sku>()), "empty list means free");
             Assert.IsFalse(service.OwnsAny(unlockedBy));
 
             service.Grant(GrantOf("bundle_starter", ChannelId.IosIap, "tx_bundle"));
@@ -234,7 +232,7 @@ namespace Holostudio.App.Commerce.Tests
         {
             var skipped = new List<string>();
             var catalog = JsonSkuCatalog.Parse(@"{""skus_version"":1,""skus"":[
-                {""sku"":""ok"",""kind"":""character""},
+                {""sku"":""ok"",""kind"":""character"",""free_tier"":true},
                 {""sku"":""bad_kind"",""kind"":""hat""},
                 {""sku"":""ok"",""kind"":""character""},
                 {""sku"":""b1"",""kind"":""bundle"",""contents"":[""nope""]},
