@@ -65,7 +65,27 @@ type names, not resolved symbols, so an alias (`using X = BakedAvatar;`) or
 reflection by string defeats them. Conditional-compilation blocks are checked
 with no symbols and with all symbols defined.
 
-## 10.4 Acceptance tests
+### A check is accepted only with the failure it catches
+
+A check that has never been seen failing is not verified — it is a guess that
+currently prints green. Passing on the first run says as much about the check as
+about the code, and a check that cannot fail is worse than none: it spends
+attention and returns false assurance.
+
+So a new check — a test, a static rule, a gate — is accepted only together with a
+demonstration of what makes it fail, and the demonstration is stated where the
+check is introduced:
+
+- **A real defect it caught.** The strongest kind: the check went red on the
+  repository as it stood, and the fix came after.
+- **A deliberate mutation, reverted.** Break the thing the check exists to
+  protect, record what it reported, put it back. The commit says which member,
+  event or value was broken and what the check said.
+
+This applies to the check's *own* correctness too. Equivalent inputs must not
+produce different verdicts: a gate that reports a change where the contract did
+not change teaches people to ignore it, which costs more than the drift it was
+built to catch.
 
 **Content**
 - T-CHR-1 Every character, every outfit, every pose in its `available_poses[]`:
@@ -130,7 +150,10 @@ device or real content, and is not written yet.
 | T-ENT-2 | `EntitlementServiceTests.A_new_service_on_the_same_store_restores_every_item` | seed — restore from the local store; reinstall and device change need the server |
 | T-CAT-1 | `CatalogManifestParserTests.Adding_a_character_to_the_data_needs_no_code_change` | seed — data changes under the same source; server delivery is S5 |
 | T-ANA-1 | `AnalyticsServiceTests.Throwing_sink_never_reaches_the_caller` and `Throwing_diagnostics_callback_is_contained_too` | full |
-| T-CHR-1, T-CHR-2, T-AR-* | not written | need content and a device |
+| T-AR-1 | `ArPlacementTests.The_avatar_stands_on_the_plane_not_at_the_hit_point_height`, `Size_is_a_height_in_metres_within_the_documented_range`, `The_avatar_follows_the_floor_when_the_device_settles_it` | seed — the anchor half on the fake session; the contact shadow half needs a device |
+| T-AR-2 | `ArPlacementTests.Tracking_loss_freezes_the_avatar_instead_of_letting_it_drift`; `ArFlowTests.Losing_tracking_mid_session_freezes_the_placement_and_reports_it` | seed — no drift, and the loss is reported; the recovery hint is UI |
+| T-AR-3 | `FakeArSessionTests.An_unsupported_device_says_so_and_does_not_pretend_to_work`; `ArFlowTests.The_same_path_on_an_unsupported_device_stops_at_launch` | seed — the state and the refusal to proceed; the launch message is UI |
+| T-CHR-1, T-CHR-2 | not written | need content and a device |
 
 ## 10.5 Definition of done
 

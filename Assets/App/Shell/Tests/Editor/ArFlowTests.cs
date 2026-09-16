@@ -133,6 +133,11 @@ namespace Holostudio.App.Shell.Tests
                 bridge.OnPlaced();
                 Assert.AreEqual(0f, _avatar.Root.position.y, 1e-4f, "standing on the floor plane");
 
+                // Pinch to scale is part of the path, not an extra: the figurine end is where most photos are taken.
+                Assert.AreEqual(PlacementResult.Placed, placement.SetHeight(0.5f));
+                Assert.AreEqual(0.5f / 1.7f, _avatar.Root.localScale.y, 1e-4f, "half a metre tall, from its real height");
+                Assert.AreEqual(0f, _avatar.Root.position.y, 1e-4f, "scaling does not lift it off the floor");
+
                 var outcome = Capture().Capture(_camera, 32, 32, photoUnlocked: false);
                 Own(outcome.Photo);
                 captureBridge.OnCaptured(outcome);
@@ -184,6 +189,47 @@ namespace Holostudio.App.Shell.Tests
             }
 
             Assert.AreEqual(1, Flush().Count(n => n == "ar_tracking_lost"));
+        }
+
+        [Test]
+        public void A_room_that_takes_a_minute_to_find_a_plane_still_completes_the_path()
+        {
+            var session = new FakeArSession(new DeclaredProfileSource(ArDeviceProfile.Mid), () => _clock.Now);
+            using (var bridge = new ArAnalyticsBridge(session, _funnel, _analytics))
+            {
+                var placement = new ArPlacement();
+
+                _funnel.AppOpen();
+                session.Start();
+
+                _clock.Now = _clock.Now.AddSeconds(52);
+                Assert.AreEqual(ArSessionState.Searching, session.State, "a slow room is not a failed session");
+                Assert.AreEqual(52d, session.SearchingFor.TotalSeconds, 1e-6, "the wait is readable while it lasts");
+
+                var floor = session.DiscoverPlane(ArPlaneKind.Floor);
+                Assert.AreEqual(PlacementResult.Placed, placement.Place(_avatar, floor, Vector3.zero));
+                bridge.OnPlaced();
+            }
+
+            _analytics.Flush();
+            Assert.AreEqual(52000L, _sink.Sent.Single(e => e.Name == "ar_plane_found").Properties["ms_since_launch"],
+                "the metric reports the wait that happened, not a convenient one");
+        }
+
+        [Test]
+        public void A_floor_the_device_revises_carries_the_avatar_with_it()
+        {
+            var session = new FakeArSession(new DeclaredProfileSource(ArDeviceProfile.Mid), () => _clock.Now);
+            var placement = new ArPlacement();
+            session.PlaneUpdated += plane => placement.OnPlaneUpdated(plane);
+
+            session.Start();
+            var floor = session.DiscoverPlane(ArPlaneKind.Floor, y: 0.4f);
+            placement.Place(_avatar, floor, new Vector3(0.6f, 0.55f, 0.2f));
+
+            session.UpdatePlane(new ArPlane(floor.Id, ArPlaneKind.Floor, new Vector3(0f, 0.36f, 0f), Quaternion.identity, new Vector2(4f, 4f)));
+
+            Assert.AreEqual(new Vector3(0.6f, 0.36f, 0.2f), _avatar.Root.position);
         }
 
         private IReadOnlyList<string> Flush()

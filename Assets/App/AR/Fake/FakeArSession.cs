@@ -14,11 +14,18 @@ namespace Holostudio.App.AR
     {
         private readonly List<ArPlane> _planes = new List<ArPlane>();
         private readonly IArDeviceProfileSource _profiles;
+        private readonly Func<DateTimeOffset> _clock;
         private ArSessionState _state = ArSessionState.Idle;
+        private DateTimeOffset? _searchingSince;
 
-        public FakeArSession(IArDeviceProfileSource profiles = null)
+        /// <summary>
+        /// The clock is injected so a test can let a search take a minute without waiting one: a plane that arrives
+        /// late is a failure mode of its own, and one that cannot be reproduced cannot be handled.
+        /// </summary>
+        public FakeArSession(IArDeviceProfileSource profiles = null, Func<DateTimeOffset> clock = null)
         {
             _profiles = profiles ?? new DeclaredProfileSource(ArDeviceProfile.Mid);
+            _clock = clock ?? (() => DateTimeOffset.UtcNow);
             Profile = _profiles.ForThisDevice();
         }
 
@@ -29,9 +36,12 @@ namespace Holostudio.App.AR
             {
                 if (_state == value) return;
                 _state = value;
+                _searchingSince = value == ArSessionState.Searching ? _clock() : (DateTimeOffset?)null;
                 StateChanged?.Invoke(value);
             }
         }
+
+        public TimeSpan SearchingFor => _searchingSince == null ? TimeSpan.Zero : _clock() - _searchingSince.Value;
 
         public ArDeviceProfile Profile { get; private set; }
         public IReadOnlyList<ArPlane> Planes => _planes;
@@ -40,6 +50,7 @@ namespace Holostudio.App.AR
 
         public event Action<ArSessionState> StateChanged;
         public event Action<ArPlane> PlaneFound;
+        public event Action<ArPlane> PlaneUpdated;
 
         public void Start()
         {
@@ -75,6 +86,21 @@ namespace Holostudio.App.AR
             _planes.Add(plane);
             if (State == ArSessionState.Searching) State = ArSessionState.Tracking;
             PlaneFound?.Invoke(plane);
+            return plane;
+        }
+
+        /// <summary>
+        /// Revises a plane already reported, as the device does while the room is explored: the surface settles, the
+        /// extents grow, two planes become one. The plane must have been discovered — silently inventing one here would
+        /// let a test pass against a device behaviour that cannot happen.
+        /// </summary>
+        public ArPlane UpdatePlane(ArPlane plane)
+        {
+            var index = _planes.FindIndex(known => known.Equals(plane));
+            if (index < 0) throw new InvalidOperationException($"plane '{plane.Id}' was never discovered");
+
+            _planes[index] = plane;
+            PlaneUpdated?.Invoke(plane);
             return plane;
         }
 

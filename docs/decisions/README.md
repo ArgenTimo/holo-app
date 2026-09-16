@@ -21,3 +21,4 @@ the record keeps the reasoning so the rule is not deleted later as an accident.
 | 0011 | [Shell composition: source registry, catalog–baked join, presentation analytics](0011-shell-composition.md) | 1, one open item (character ↔ SKU) — resolved by 0012 |
 | 0012 | [`unlocked_by[]`, refunds, and the 20-hour pull interval](0012-unlocked-by-and-refunds.md) | owner's answers |
 | 0013 | [The shared packages' public surface is recorded and compared](0013-public-surface-baseline.md) | 1 — a check, recorded |
+| 0014 | [Plane revisions and the length of the search belong to the AR interface](0014-plane-updates-and-search-duration.md) | 2 — interface additions, flagged |

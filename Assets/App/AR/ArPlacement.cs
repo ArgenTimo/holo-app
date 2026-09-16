@@ -106,6 +106,23 @@ namespace Holostudio.App.AR
         /// </summary>
         public void SetTracking(bool tracking) => Tracking = tracking;
 
+        /// <summary>
+        /// The device revised a plane. When it is the one the avatar stands on, the avatar follows the corrected
+        /// surface instead of hanging above or sinking into it — a plane settling by a few centimetres is ordinary, and
+        /// treating the first report as final is what makes a figure float. Any other plane changes nothing here.
+        /// Frozen while tracking is lost, like every other movement (05 §5.3).
+        /// </summary>
+        public PlacementResult OnPlaneUpdated(ArPlane plane)
+        {
+            if (!IsPlaced || _avatar == null) return PlacementResult.NoAvatar;
+            if (!plane.Equals(Plane)) return PlacementResult.Placed;
+            if (!Tracking) return PlacementResult.TrackingLost;
+
+            Plane = plane;
+            Apply(CurrentGroundPoint());
+            return PlacementResult.Placed;
+        }
+
         /// <summary>Forgets the placement, for a character switch or a new session.</summary>
         public void Clear()
         {

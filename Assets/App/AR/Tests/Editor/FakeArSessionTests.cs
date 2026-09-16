@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using NUnit.Framework;
 using UnityEngine;
@@ -142,6 +143,57 @@ namespace Holostudio.App.AR.Tests
 
             Assert.AreEqual(ArSessionState.Idle, session.State);
             Assert.IsFalse(session.OcclusionEnabled);
+        }
+
+        [Test]
+        public void A_plane_may_arrive_after_a_long_wait()
+        {
+            // A slow room is not a broken session: it keeps searching, and how long it has been searching is readable,
+            // because 05 §5.3 requires a hint while the user waits and measures launch to first placement.
+            var now = new DateTimeOffset(2026, 9, 16, 9, 0, 0, TimeSpan.Zero);
+            var session = new FakeArSession(new DeclaredProfileSource(ArDeviceProfile.Mid), () => now);
+
+            session.Start();
+            now = now.AddSeconds(50);
+
+            Assert.AreEqual(ArSessionState.Searching, session.State, "still looking, not failed");
+            Assert.AreEqual(50d, session.SearchingFor.TotalSeconds, 1e-6);
+
+            session.DiscoverPlane();
+
+            Assert.AreEqual(ArSessionState.Tracking, session.State);
+            Assert.AreEqual(TimeSpan.Zero, session.SearchingFor, "the wait ends when the plane arrives");
+        }
+
+        [Test]
+        public void A_plane_the_device_revises_is_reported_and_replaces_the_old_one()
+        {
+            var session = Session(ArDeviceProfile.Mid);
+            session.Start();
+            var plane = session.DiscoverPlane(ArPlaneKind.Floor, y: 0.4f);
+            var updates = new List<ArPlane>();
+            session.PlaneUpdated += updates.Add;
+
+            // The same plane, settled two centimetres lower and grown wider: what a device does while the room is explored.
+            var settled = new ArPlane(plane.Id, ArPlaneKind.Floor, new Vector3(0f, 0.38f, 0f), Quaternion.identity, new Vector2(4f, 4f));
+            session.UpdatePlane(settled);
+
+            Assert.AreEqual(1, updates.Count);
+            Assert.AreEqual(0.38f, updates[0].Centre.y, 1e-4f);
+            Assert.AreEqual(1, session.Planes.Count, "a revision is not a second plane");
+            Assert.AreEqual(0.38f, session.Planes[0].Centre.y, 1e-4f);
+        }
+
+        [Test]
+        public void Revising_a_plane_nobody_discovered_is_refused()
+        {
+            var session = Session(ArDeviceProfile.Mid);
+            session.Start();
+
+            var stranger = new ArPlane("never_seen", ArPlaneKind.Floor, Vector3.zero, Quaternion.identity, Vector2.one);
+
+            Assert.Throws<InvalidOperationException>(() => session.UpdatePlane(stranger),
+                "a fake that invents device behaviour lets a test pass against something that cannot happen");
         }
     }
 }

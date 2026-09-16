@@ -20,6 +20,13 @@ namespace Holostudio.App.AR
 
         IReadOnlyList<ArPlane> Planes { get; }
 
+        /// <summary>
+        /// How long this session has been looking for its first plane, or zero when it is not searching. Searching is a
+        /// state the user waits in — 05 §5.3 requires a visible hint while it lasts, and 05 §5.3 tracks launch to first
+        /// placement — so its duration is part of the interface rather than something the shell times for itself.
+        /// </summary>
+        TimeSpan SearchingFor { get; }
+
         /// <summary>Null when the platform does not provide an estimate; callers fall back to a neutral setup.</summary>
         ArLightEstimate? Light { get; }
 
@@ -30,6 +37,13 @@ namespace Holostudio.App.AR
 
         /// <summary>Raised for each newly detected plane, in the order they are found.</summary>
         event Action<ArPlane> PlaneFound;
+
+        /// <summary>
+        /// Raised when the device revises a plane it already reported: extents grow as the room is explored, the
+        /// surface settles by a few centimetres, two planes merge into one. This happens continuously on a device, so
+        /// anything anchored to a plane follows it instead of trusting the first report.
+        /// </summary>
+        event Action<ArPlane> PlaneUpdated;
 
         /// <summary>
         /// Starts the session. On an unsupported device the state becomes <see cref="ArSessionState.Unsupported"/>

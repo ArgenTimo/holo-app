@@ -138,5 +138,45 @@ namespace Holostudio.App.AR.Tests
             Assert.AreEqual(PlacementResult.NoAvatar, _placement.Rotate(10f));
             Assert.AreEqual(PlacementResult.NoAvatar, _placement.SetHeight(1f));
         }
+
+        [Test]
+        public void The_avatar_follows_the_floor_when_the_device_settles_it()
+        {
+            _placement.Place(_avatar, _floor, new Vector3(1.2f, 0.5f, -0.4f));
+
+            // The same plane, two centimetres lower: ordinary on a device, and taking the first report as final is
+            // exactly what leaves a figure hanging in the air.
+            var settled = new ArPlane("floor", ArPlaneKind.Floor, new Vector3(0f, 0.38f, 0f), Quaternion.identity, new Vector2(4f, 4f));
+
+            Assert.AreEqual(PlacementResult.Placed, _placement.OnPlaneUpdated(settled));
+            Assert.AreEqual(new Vector3(1.2f, 0.38f, -0.4f), _avatar.Root.position, "follows the floor without sliding sideways");
+            Assert.AreEqual(0.38f, _placement.Plane.Centre.y, 1e-4f);
+        }
+
+        [Test]
+        public void A_revision_of_another_plane_moves_nothing()
+        {
+            _placement.Place(_avatar, _floor, new Vector3(1f, 0f, 1f));
+            var standing = _avatar.Root.position;
+
+            var elsewhere = new ArPlane("other_floor", ArPlaneKind.Floor, new Vector3(0f, 3f, 0f), Quaternion.identity, Vector2.one);
+
+            Assert.AreEqual(PlacementResult.Placed, _placement.OnPlaneUpdated(elsewhere));
+            Assert.AreEqual(standing, _avatar.Root.position);
+            Assert.AreEqual(0.4f, _placement.Plane.Centre.y, 1e-4f, "still standing on its own plane");
+        }
+
+        [Test]
+        public void A_revision_while_tracking_is_lost_is_refused_like_every_other_movement()
+        {
+            _placement.Place(_avatar, _floor, new Vector3(1f, 0f, 1f));
+            var frozen = _avatar.Root.position;
+            _placement.SetTracking(false);
+
+            var settled = new ArPlane("floor", ArPlaneKind.Floor, new Vector3(0f, 0.1f, 0f), Quaternion.identity, Vector2.one);
+
+            Assert.AreEqual(PlacementResult.TrackingLost, _placement.OnPlaneUpdated(settled));
+            Assert.AreEqual(frozen, _avatar.Root.position);
+        }
     }
 }
