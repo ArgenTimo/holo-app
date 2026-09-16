@@ -2,7 +2,6 @@
   "skus_version": 1,
   "skus": [
     { "sku": "char_dev_tinted", "kind": "character" },
-    { "sku": "char_dev_paid", "kind": "character" },
     { "sku": "outfit_dev_reference_alt", "kind": "outfit_texture" },
     { "sku": "weather_rain", "kind": "weather_preset" },
     { "sku": "weather_snow", "kind": "weather_preset" },

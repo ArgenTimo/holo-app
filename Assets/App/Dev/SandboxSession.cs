@@ -158,7 +158,6 @@ namespace Holostudio.App.Dev
         /// <summary>Development prices. The real ones come from the platform (07 §7.5); nothing here ships.</summary>
         private static IPriceSource StubPrices() => new DeclaredPriceSource()
             .Add("char_dev_tinted", 5.99m)
-            .Add("char_dev_paid", 5.99m)
             .Add("outfit_dev_reference_alt", 1.99m)
             .Add("weather_rain", 1.99m)
             .Add("weather_snow", 1.99m)
