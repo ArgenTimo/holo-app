@@ -96,7 +96,11 @@ namespace Holostudio.App.Onboarding
         /// <summary>Browsing without a camera: the collection and the store still work (08 §8.7).</summary>
         public bool ViewOnly => Step == OnboardingStep.CameraDenied;
 
-        /// <summary>Seconds from launch to the character standing in the room; null until it happens.</summary>
+        /// <summary>
+        /// Seconds from launch to the character standing in the room; null until it happens. This is the in-app value —
+        /// what a development panel or a screen can show. The reported metric is <c>first_placement(ms_since_launch)</c>
+        /// from the funnel: one number leaves the device, so a report and a screen cannot disagree about it.
+        /// </summary>
         public double? SecondsToPlacement { get; private set; }
 
         /// <summary>Whether the measured time met the target. Null until the character is placed — never assumed.</summary>

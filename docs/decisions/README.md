@@ -22,3 +22,4 @@ the record keeps the reasoning so the rule is not deleted later as an accident.
 | 0012 | [`unlocked_by[]`, refunds, and the 20-hour pull interval](0012-unlocked-by-and-refunds.md) | owner's answers |
 | 0013 | [The shared packages' public surface is recorded and compared](0013-public-surface-baseline.md) | 1 — a check, recorded |
 | 0014 | [Plane revisions and the length of the search belong to the AR interface](0014-plane-updates-and-search-duration.md) | 2 — interface additions, flagged |
+| 0015 | [The launch-to-placement metric leaves the device as one number](0015-placement-metric-on-the-event.md) | 2 — schema addition, flagged |

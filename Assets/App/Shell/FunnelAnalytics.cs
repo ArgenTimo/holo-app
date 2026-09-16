@@ -40,13 +40,20 @@ namespace Holostudio.App.Shell
         /// The first floor plane of this launch, timed from construction. Launch to first placement under 60 s is a
         /// tracked target (05 §5.3), so the measurement starts when the app does, not when AR does.
         /// </summary>
-        public void ArPlaneFound() =>
-            _analytics.Track(AnalyticsSchema.ArPlaneFound, ("ms_since_launch", (long)Math.Max(0d, (_clock() - _launchedAt).TotalMilliseconds)));
+        public void ArPlaneFound() => _analytics.Track(AnalyticsSchema.ArPlaneFound, ("ms_since_launch", MsSinceLaunch()));
 
-        /// <summary>The first avatar placed on this install.</summary>
+        /// <summary>
+        /// The first avatar placed on this install, carrying the wait that produced it.
+        ///
+        /// The target of 05 §5.3 and 08 §8.7 is launch to first *placement*, and the app is the only place that knows
+        /// it exactly. Leaving the number out would make the headline metric a subtraction downstream between this
+        /// event and an <c>app_open</c> — and <c>app_open</c> fires on every return from the background while this
+        /// fires once per install, so there would be no telling which launch to subtract.
+        /// </summary>
         public void FirstPlacement()
         {
-            if (_milestones.TryMark(ref _milestones.firstPlacementSent)) _analytics.Track(AnalyticsSchema.FirstPlacement);
+            if (_milestones.TryMark(ref _milestones.firstPlacementSent))
+                _analytics.Track(AnalyticsSchema.FirstPlacement, ("ms_since_launch", MsSinceLaunch()));
         }
 
         /// <summary>Account creation, which onboarding deliberately leaves until after the AR moment (08 §8.7).</summary>
@@ -57,5 +64,8 @@ namespace Holostudio.App.Shell
 
         /// <summary>Restoring purchases, which works before any account linkage (07 §7.1).</summary>
         public void RestorePurchases() => _analytics.Track(AnalyticsSchema.RestorePurchases);
+
+        /// <summary>One anchor for every "since launch" duration in the funnel, so two of them can never disagree.</summary>
+        private long MsSinceLaunch() => (long)Math.Max(0d, (_clock() - _launchedAt).TotalMilliseconds);
     }
 }

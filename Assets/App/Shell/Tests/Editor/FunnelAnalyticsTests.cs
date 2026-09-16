@@ -68,6 +68,33 @@ namespace Holostudio.App.Shell.Tests
         }
 
         [Test]
+        public void The_first_placement_carries_the_wait_that_produced_it()
+        {
+            // The headline target is launch to first placement (05 §5.3, 08 §8.7). The app knows the number; if the
+            // event did not carry it, a report would have to subtract this event from an app_open — and app_open fires
+            // on every return from the background, so which one is a guess.
+            _now = _now.AddSeconds(41.5);
+
+            _funnel.FirstPlacement();
+
+            Assert.AreEqual(41500L, Flush().Single().Properties["ms_since_launch"]);
+        }
+
+        [Test]
+        public void Both_durations_in_the_funnel_are_measured_from_the_same_launch()
+        {
+            _now = _now.AddSeconds(30);
+            _funnel.ArPlaneFound();
+            _now = _now.AddSeconds(5);
+            _funnel.FirstPlacement();
+
+            var sent = Flush();
+            Assert.AreEqual(30000L, sent[0].Properties["ms_since_launch"]);
+            Assert.AreEqual(35000L, sent[1].Properties["ms_since_launch"],
+                "placement is later than the plane it stands on, measured from the same moment");
+        }
+
+        [Test]
         public void Once_per_install_steps_are_sent_once()
         {
             _funnel.FirstPlacement();

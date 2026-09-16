@@ -13,7 +13,7 @@ application. Events ship in the first build.
 
 | Group | Events |
 |---|---|
-| **Entry funnel** | `app_open` · `onboarding_step`(index) · `camera_permission`(result) · `ar_plane_found`(ms_since_launch) · `first_placement` · `first_photo` · `account_created` |
+| **Entry funnel** | `app_open` · `onboarding_step`(index) · `camera_permission`(result) · `ar_plane_found`(ms_since_launch) · `first_placement`(ms_since_launch) · `first_photo` · `account_created` |
 | **Engagement** | `session_start` / `session_end`(duration) · `ar_session_duration` · `character_switched` · `outfit_switched` · `pose_switched` · `weather_applied`(preset) · `presentation_mode_changed`(mode) |
 | **Presentation** | `glitch_triggered`(input) — tells you which glitch source users actually encounter · `solid_mode_enabled` — **direct signal for hypothesis H4** |
 | **Commerce** | `store_opened`(entry_point) · `item_previewed`(sku) · `purchase_started`(sku) · `purchase_completed`(sku, channel) · `purchase_failed`(sku, reason) · `restore_purchases` |

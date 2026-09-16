@@ -26,7 +26,7 @@ namespace Holostudio.App.Analytics
         public static readonly string OnboardingStep = Define("onboarding_step", ("index", PropertyType.Integer));
         public static readonly string CameraPermission = Define("camera_permission", ("result", PropertyType.String));
         public static readonly string ArPlaneFound = Define("ar_plane_found", ("ms_since_launch", PropertyType.Integer));
-        public static readonly string FirstPlacement = Define("first_placement");
+        public static readonly string FirstPlacement = Define("first_placement", ("ms_since_launch", PropertyType.Integer));
         public static readonly string FirstPhoto = Define("first_photo");
         public static readonly string AccountCreated = Define("account_created");
 
