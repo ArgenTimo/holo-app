@@ -4,6 +4,7 @@
     "references": [
         "Holostudio.App.Shell",
         "Holostudio.App.Catalog",
+        "Holostudio.App.Commerce",
         "Holostudio.App.Analytics",
         "Holostudio.Avatar.Core",
         "Holostudio.Avatar.Presentation",

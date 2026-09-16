@@ -1,0 +1,7 @@
+{
+  "codes_version": 1,
+  "codes": {
+    "HOLO-RAIN": "weather_rain",
+    "HOLO-STARTER": "bundle_starter"
+  }
+}

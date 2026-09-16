@@ -6,6 +6,7 @@
         "Holostudio.Avatar.Presentation",
         "Holostudio.Avatar.Baked",
         "Holostudio.App.Catalog",
+        "Holostudio.App.Commerce",
         "Holostudio.App.Analytics"
     ],
     "includePlatforms": [],
