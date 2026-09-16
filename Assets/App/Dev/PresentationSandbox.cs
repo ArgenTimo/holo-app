@@ -109,7 +109,11 @@ namespace Holostudio.App.Dev
             GUILayout.Space(6);
             GUILayout.Label("Weather");
             foreach (var preset in weatherPresets)
-                if (preset != null && GUILayout.Button(preset.presetId)) _weather.Play(preset);
+            {
+                if (preset == null || !GUILayout.Button(preset.presetId)) continue;
+                _weather.Play(preset);
+                _session.ContentSelection.OnWeatherApplied(preset.presetId);
+            }
             if (GUILayout.Button("Clear weather")) _weather.Stop();
 
             GUILayout.Space(6);

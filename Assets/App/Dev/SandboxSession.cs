@@ -33,11 +33,12 @@ namespace Holostudio.App.Dev
             PromoCodeRedeemer promoCodes, DailyPulls pulls, CaptureAllowance allowance, CaptureService capture,
             AnalyticsService analytics, CaptureAnalyticsBridge captureAnalytics, EngagementAnalyticsBridge engagementAnalytics,
             FunnelAnalytics funnel, SessionAnalytics session, PerformanceAnalytics performance,
-            AppVersion clientVersion)
+            ContentSelectionAnalytics contentSelection, AppVersion clientVersion)
         {
             Funnel = funnel;
             Session = session;
             Performance = performance;
+            ContentSelection = contentSelection;
             Catalog = catalog;
             Entitlements = entitlements;
             Skus = skus;
@@ -64,6 +65,7 @@ namespace Holostudio.App.Dev
         public FunnelAnalytics Funnel { get; }
         public SessionAnalytics Session { get; }
         public PerformanceAnalytics Performance { get; }
+        public ContentSelectionAnalytics ContentSelection { get; }
         public AppVersion ClientVersion { get; }
 
         /// <summary>Recent actions, newest last, for the on-screen panel.</summary>
@@ -114,6 +116,7 @@ namespace Holostudio.App.Dev
                 new FunnelAnalytics(analytics, milestones, wallClock),
                 new SessionAnalytics(analytics, wallClock),
                 new PerformanceAnalytics(analytics),
+                new ContentSelectionAnalytics(analytics),
                 new AppVersion(0, 1, 0));
         }
 
