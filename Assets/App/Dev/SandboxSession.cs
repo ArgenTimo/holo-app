@@ -7,15 +7,18 @@ using Holostudio.App.Capture;
 using Holostudio.App.Catalog;
 using Holostudio.App.Commerce;
 using Holostudio.App.Engagement;
+using Holostudio.App.Onboarding;
 using Holostudio.App.Shell;
+using Holostudio.App.Store;
 using UnityEngine;
 
 namespace Holostudio.App.Dev
 {
     /// <summary>
     /// Composes the shippable modules from the stub data files so the desktop sandbox exercises the real code paths:
-    /// catalog, entitlements, collection, daily pulls, capture and promo codes, each reporting to analytics through the
-    /// shell bridges. Development only — it reads data from the project folder and keeps everything in memory.
+    /// onboarding, catalog, entitlements, collection, store and its paywalls, daily pulls, capture and promo codes,
+    /// each reporting to analytics through the shell bridges. Development only — it reads data from the project folder
+    /// and keeps everything in memory.
     /// </summary>
     public sealed class SandboxSession
     {
@@ -29,44 +32,34 @@ namespace Holostudio.App.Dev
 
         private readonly List<string> _log = new List<string>();
 
-        private SandboxSession(CatalogManifest catalog, EntitlementService entitlements, JsonSkuCatalog skus,
-            PromoCodeRedeemer promoCodes, DailyPulls pulls, CaptureAllowance allowance, CaptureService capture,
-            AnalyticsService analytics, CaptureAnalyticsBridge captureAnalytics, EngagementAnalyticsBridge engagementAnalytics,
-            FunnelAnalytics funnel, SessionAnalytics session, PerformanceAnalytics performance,
-            ContentSelectionAnalytics contentSelection, AppVersion clientVersion)
+        private SandboxSession()
         {
-            Funnel = funnel;
-            Session = session;
-            Performance = performance;
-            ContentSelection = contentSelection;
-            Catalog = catalog;
-            Entitlements = entitlements;
-            Skus = skus;
-            PromoCodes = promoCodes;
-            Pulls = pulls;
-            Allowance = allowance;
-            Capture = capture;
-            Analytics = analytics;
-            CaptureAnalytics = captureAnalytics;
-            EngagementAnalytics = engagementAnalytics;
-            ClientVersion = clientVersion;
         }
 
-        public CatalogManifest Catalog { get; }
-        public EntitlementService Entitlements { get; }
-        public JsonSkuCatalog Skus { get; }
-        public PromoCodeRedeemer PromoCodes { get; }
-        public DailyPulls Pulls { get; }
-        public CaptureAllowance Allowance { get; }
-        public CaptureService Capture { get; }
-        public AnalyticsService Analytics { get; }
-        public CaptureAnalyticsBridge CaptureAnalytics { get; }
-        public EngagementAnalyticsBridge EngagementAnalytics { get; }
-        public FunnelAnalytics Funnel { get; }
-        public SessionAnalytics Session { get; }
-        public PerformanceAnalytics Performance { get; }
-        public ContentSelectionAnalytics ContentSelection { get; }
-        public AppVersion ClientVersion { get; }
+        public CatalogManifest Catalog { get; private set; }
+        public EntitlementService Entitlements { get; private set; }
+        public JsonSkuCatalog Skus { get; private set; }
+        public PromoCodeRedeemer PromoCodes { get; private set; }
+        public DailyPulls Pulls { get; private set; }
+        public CaptureAllowance Allowance { get; private set; }
+        public CaptureService Capture { get; private set; }
+        public AnalyticsService Analytics { get; private set; }
+        public CaptureAnalyticsBridge CaptureAnalytics { get; private set; }
+        public EngagementAnalyticsBridge EngagementAnalytics { get; private set; }
+        public FunnelAnalytics Funnel { get; private set; }
+        public SessionAnalytics Session { get; private set; }
+        public PerformanceAnalytics Performance { get; private set; }
+        public ContentSelectionAnalytics ContentSelection { get; private set; }
+        public OnboardingFlow Onboarding { get; private set; }
+        public OnboardingAnalyticsBridge OnboardingAnalytics { get; private set; }
+        public StoreModel Store { get; private set; }
+        public StoreAnalyticsBridge StoreAnalytics { get; private set; }
+        public PaywallRouter Paywall { get; private set; }
+        public StorePreview Preview { get; private set; }
+        public AppVersion ClientVersion { get; private set; }
+
+        /// <summary>The paywall the store was last opened from; the panel shows it so the entry point is visible.</summary>
+        public PaywallTrigger? LastPaywall { get; private set; }
 
         /// <summary>Recent actions, newest last, for the on-screen panel.</summary>
         public IReadOnlyList<string> Log => _log;
@@ -75,12 +68,12 @@ namespace Holostudio.App.Dev
         public bool PhotoUnlocked => Entitlements.Owns(new Sku("photo_unlock"));
 
         public static SandboxSession Create(string assetsRoot, IAnalyticsSink sink = null, IFrameRenderer renderer = null,
-            IEngagementClock clock = null, Texture2D watermark = null, System.Random random = null)
+            IEngagementClock clock = null, Texture2D watermark = null, System.Random random = null,
+            IWeatherPreview weatherPreview = null)
         {
             string Read(string relative) => File.ReadAllText(Path.Combine(assetsRoot, relative));
 
-            var diagnostics = new UnityCatalogDiagnostics();
-            var catalogResult = CatalogManifestParser.Parse(Read(CatalogPath), new CatalogSession(diagnostics));
+            var catalogResult = CatalogManifestParser.Parse(Read(CatalogPath), new CatalogSession(new UnityCatalogDiagnostics()));
             if (catalogResult.Status != CatalogStatus.Loaded)
                 throw new InvalidOperationException("stub catalog unavailable: " + catalogResult.Reason);
 
@@ -91,40 +84,84 @@ namespace Holostudio.App.Dev
             var pool = PullPool.Parse(Read(PullPoolPath), out var poolReason)
                        ?? throw new InvalidOperationException("stub pull pool unavailable: " + poolReason);
 
-            var entitlements = new EntitlementService(DevAccount, skus, new InMemoryEntitlementStore());
             var engagementClock = clock ?? new LocalCalendarClock();
             var state = new EngagementState();
-            var allowance = new CaptureAllowance(state, engagementClock);
+            var entitlements = new EntitlementService(DevAccount, skus, new InMemoryEntitlementStore());
             var analytics = new AnalyticsService(sink ?? new LoggingAnalyticsSink(),
                 new AnalyticsContext("editor", Application.version, catalogResult.Manifest.CatalogVersion, SystemInfo.deviceModel));
 
             // One milestones object for the whole session: first_photo and first_placement are once per install.
             var milestones = new FunnelMilestones();
             Func<DateTimeOffset> wallClock = () => engagementClock.Now;
+            var allowance = new CaptureAllowance(state, engagementClock);
+            var storeAnalytics = new StoreAnalyticsBridge(analytics);
 
-            return new SandboxSession(
-                catalogResult.Manifest,
-                entitlements,
-                skus,
-                new PromoCodeRedeemer(entitlements, codes),
-                new DailyPulls(state, engagementClock, pool, random),
-                allowance,
-                new CaptureService(allowance, watermark, new WatermarkSettings(), new RecordingShareSheet(), renderer),
-                analytics,
-                new CaptureAnalyticsBridge(analytics, milestones),
-                new EngagementAnalyticsBridge(analytics),
-                new FunnelAnalytics(analytics, milestones, wallClock),
-                new SessionAnalytics(analytics, wallClock),
-                new PerformanceAnalytics(analytics),
-                new ContentSelectionAnalytics(analytics),
-                new AppVersion(0, 1, 0));
+            var session = new SandboxSession
+            {
+                Catalog = catalogResult.Manifest,
+                Skus = skus,
+                Entitlements = entitlements,
+                PromoCodes = new PromoCodeRedeemer(entitlements, codes),
+                Pulls = new DailyPulls(state, engagementClock, pool, random),
+                Allowance = allowance,
+                Capture = new CaptureService(allowance, watermark, new WatermarkSettings(), new RecordingShareSheet(), renderer),
+                Analytics = analytics,
+                CaptureAnalytics = new CaptureAnalyticsBridge(analytics, milestones),
+                EngagementAnalytics = new EngagementAnalyticsBridge(analytics),
+                Funnel = new FunnelAnalytics(analytics, milestones, wallClock),
+                Session = new SessionAnalytics(analytics, wallClock),
+                Performance = new PerformanceAnalytics(analytics),
+                ContentSelection = new ContentSelectionAnalytics(analytics),
+                Store = new StoreModel(skus, entitlements, StubPrices()),
+                StoreAnalytics = storeAnalytics,
+                Preview = new StorePreview(weatherPreview),
+                ClientVersion = new AppVersion(0, 1, 0),
+            };
+
+            session.Paywall = new PaywallRouter(storeAnalytics, trigger =>
+            {
+                session.LastPaywall = trigger;
+                session.Note("store opened: " + PaywallTriggers.EntryPoint(trigger));
+            });
+
+            // The shipping app offers the two free characters (07 §7.4); the stub catalog has one, so the sandbox
+            // offers the first two it finds and says so.
+            var starters = catalogResult.Manifest.Characters.Take(OnboardingFlow.StarterCharacterCount)
+                .Select(c => c.Id.Value).ToList();
+            if (starters.Count == OnboardingFlow.StarterCharacterCount)
+            {
+                session.Onboarding = new OnboardingFlow(new OnboardingState(), starters, wallClock);
+                session.OnboardingAnalytics = new OnboardingAnalyticsBridge(session.Onboarding, session.Funnel);
+            }
+
+            return session;
         }
 
-        /// <summary>Launch: the funnel's first step and the session clock.</summary>
+        /// <summary>Development prices. The real ones come from the platform (07 §7.5); nothing here ships.</summary>
+        private static IPriceSource StubPrices() => new DeclaredPriceSource()
+            .Add("char_dev_tinted", 5.99m)
+            .Add("char_dev_paid", 5.99m)
+            .Add("outfit_dev_reference_alt", 1.99m)
+            .Add("weather_rain", 1.99m)
+            .Add("weather_snow", 1.99m)
+            .Add("weather_dust", 1.99m)
+            .Add("pose_stand_02", 2.99m)
+            .Add("photo_unlock", 4.99m)
+            .Add("bundle_starter", 9.99m);
+
+        public IReadOnlyList<CollectionItem> Collection() => CollectionModel.Build(Catalog, Entitlements, ClientVersion);
+
+        /// <summary>Launch: the funnel's first step, the session clock and the first onboarding screen.</summary>
         public void Begin()
         {
             Funnel.AppOpen();
             Session.BeginSession();
+            if (Onboarding != null)
+            {
+                Onboarding.Begin();
+                OnboardingAnalytics.ReportFirstScreen();
+            }
+
             Note("session started");
         }
 
@@ -140,18 +177,33 @@ namespace Holostudio.App.Dev
             Note("session ended");
         }
 
-        public IReadOnlyList<CollectionItem> Collection() => CollectionModel.Build(Catalog, Entitlements, ClientVersion);
-
         public void OpenCollection()
         {
             EngagementAnalytics.OnCollectionOpened();
             Note("collection opened");
         }
 
-        public void TapLockedItem(CollectionItem item)
+        /// <summary>A tap on a collection row: a silhouette is also a way into the store (08 §8.4).</summary>
+        public void TapCollectionItem(CollectionItem item)
         {
             EngagementAnalytics.OnLockedItemTapped(item);
-            Note($"locked item tapped: {item.Id}");
+            if (!Paywall.OnCollectionItemTapped(item)) Note($"owned item tapped: {item.Id}");
+            else Note($"locked item tapped: {item.Id}");
+        }
+
+        /// <summary>
+        /// Applying weather the account does not own opens the store instead (07 §7.3). Returns true when the preset may
+        /// actually play.
+        /// </summary>
+        public bool TryApplyWeather(string presetId)
+        {
+            var sku = new Sku(presetId);
+            var owned = !Skus.TryGet(sku, out _) || Entitlements.Owns(sku);
+            if (Paywall.OnWeatherLocked(owned)) return false;
+
+            ContentSelection.OnWeatherApplied(presetId);
+            Note("weather: " + presetId);
+            return true;
         }
 
         /// <summary>Odds as they would be shown before pulling: computed over what the account does not hold yet.</summary>
@@ -195,10 +247,27 @@ namespace Holostudio.App.Dev
             var outcome = Capture.Capture(camera, width, height, PhotoUnlocked, savePath);
             CaptureAnalytics.OnCaptured(outcome);
             if (outcome.Status == CaptureStatus.Captured && Capture.Share(outcome)) CaptureAnalytics.OnShared("system_sheet");
-            Note(outcome.Status == CaptureStatus.Captured
-                ? $"photo{(outcome.Watermarked ? " (watermarked)" : string.Empty)}, {outcome.RemainingToday} free left today"
-                : "photo: daily limit reached");
+
+            // The daily limit is a paywall, not a wall (08 §8.2).
+            if (!Paywall.OnCaptureBlocked(outcome))
+                Note($"photo{(outcome.Watermarked ? " (watermarked)" : string.Empty)}, {outcome.RemainingToday} free left today");
+            else
+                Note("photo: daily limit reached");
+
             return outcome;
+        }
+
+        /// <summary>Tries a weather preset on before buying it; declining puts back what was playing.</summary>
+        public bool PreviewWeather(StoreItem item, string presetId, string currentPresetId = null)
+        {
+            var started = Preview.PreviewWeather(item, presetId, currentPresetId);
+            if (started)
+            {
+                StoreAnalytics.OnItemPreviewed(item);
+                Note("previewing " + presetId);
+            }
+
+            return started;
         }
 
         private bool IsHeld(string itemId)

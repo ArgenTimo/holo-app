@@ -6,6 +6,7 @@ using Holostudio.App.Capture;
 using Holostudio.App.Commerce;
 using Holostudio.App.Engagement;
 using Holostudio.App.Shell;
+using Holostudio.App.Store;
 using NUnit.Framework;
 using UnityEngine;
 
@@ -168,8 +169,10 @@ namespace Holostudio.App.Dev.Tests
             _clock.Now = _clock.Now.AddSeconds(90);
             _session.End();
 
-            var sent = Flush().Select(e => e.Name).ToList();
-            CollectionAssert.AreEqual(new[] { "app_open", "session_start", "session_end" }, sent.Where(n => n != "fps_sample"));
+            // The session's own events, in order. Begin also opens onboarding, which reports its first screen; this
+            // test is about the session, so it asserts the session events rather than everything the sandbox does.
+            var sessionEvents = new[] { "app_open", "session_start", "session_end" };
+            CollectionAssert.AreEqual(sessionEvents, Flush().Select(e => e.Name).Where(sessionEvents.Contains));
             Assert.AreEqual(90d, (double)_sink.Sent.Single(e => e.Name == "session_end").Properties["duration_s"], 1e-6);
         }
 
@@ -189,6 +192,67 @@ namespace Holostudio.App.Dev.Tests
         }
 
         [Test]
+        public void Onboarding_walks_the_three_screens_and_reports_them()
+        {
+            Assert.IsNotNull(_session.Onboarding, "the stub catalog offers two characters to choose between");
+            _session.Begin();
+            _session.Onboarding.ContinueFromWelcome();
+            _session.Onboarding.ChooseCharacter(_session.Onboarding.StarterCharacters[0]);
+            _session.Onboarding.CameraPermissionResult(granted: true);
+
+            var sent = Flush();
+            CollectionAssert.AreEqual(new[] { 0L, 1L, 2L },
+                sent.Where(e => e.Name == "onboarding_step").Select(e => e.Properties["index"]));
+            Assert.AreEqual("granted", sent.Single(e => e.Name == "camera_permission").Properties["result"]);
+        }
+
+        [Test]
+        public void The_daily_photo_limit_opens_the_store_from_its_own_entry_point()
+        {
+            var camera = Own(new GameObject("Camera")).AddComponent<Camera>();
+            for (var i = 0; i < CaptureAllowance.FreePerDay; i++) Own(_session.TakePhoto(camera, 16, 16).Photo);
+
+            _session.TakePhoto(camera, 16, 16);
+
+            Assert.AreEqual(PaywallTrigger.DailyPhotoLimit, _session.LastPaywall);
+            Assert.AreEqual("daily_photo_limit",
+                Flush().Last(e => e.Name == "store_opened").Properties["entry_point"]);
+        }
+
+        [Test]
+        public void Weather_that_is_not_owned_opens_the_store_instead_of_playing()
+        {
+            Assert.IsFalse(_session.TryApplyWeather("weather_snow"));
+            Assert.AreEqual(PaywallTrigger.LockedWeather, _session.LastPaywall);
+
+            _session.Redeem("HOLO-RAIN"); // grants weather_rain
+            Assert.IsTrue(_session.TryApplyWeather("weather_rain"));
+            Assert.IsTrue(Flush().Any(e => e.Name == "weather_applied"));
+        }
+
+        [Test]
+        public void A_silhouette_tapped_in_the_collection_opens_the_store()
+        {
+            var locked = _session.Collection().First(i => i.ShowAsSilhouette && i.UnlockedBy.Count > 0);
+
+            _session.TapCollectionItem(locked);
+
+            Assert.AreEqual(PaywallTrigger.CollectionSilhouette, _session.LastPaywall);
+        }
+
+        [Test]
+        public void The_shelf_shows_the_stub_prices_and_marks_what_is_owned()
+        {
+            _session.Redeem("HOLO-STARTER");
+
+            var items = _session.Store.Shelves().Values.SelectMany(i => i).ToList();
+            var bundle = items.Single(i => i.Sku.Value == "bundle_starter");
+            Assert.AreEqual("$9.99", bundle.Price.Value.Localised);
+            Assert.IsTrue(bundle.Owned);
+            Assert.IsTrue(items.Single(i => i.Sku.Value == "photo_unlock").Owned, "the bundle contained it");
+        }
+
+        [Test]
         public void Every_sandbox_action_reaches_analytics()
         {
             var camera = Own(new GameObject("Camera")).AddComponent<Camera>();
@@ -197,7 +261,7 @@ namespace Holostudio.App.Dev.Tests
             try
             {
                 _session.OpenCollection();
-                _session.TapLockedItem(_session.Collection().First(i => i.ShowAsSilhouette && i.UnlockedBy.Count > 0));
+                _session.TapCollectionItem(_session.Collection().First(i => i.ShowAsSilhouette && i.UnlockedBy.Count > 0));
                 Own(_session.TakePhoto(camera, 16, 16, path).Photo);
                 _session.Pull();
             }
