@@ -1,0 +1,175 @@
+# Public surface of Holostudio.Avatar.Core, recorded by Tools/check-contracts.sh --update-surface.
+# A removal is forbidden; an addition is a minor version. Review a diff here as a contract change.
+member Holostudio.Avatar.Core.ApplyResult.Accepted = 0
+member Holostudio.Avatar.Core.ApplyResult.Rejected = 3
+member Holostudio.Avatar.Core.ApplyResult.RequiresNewInstance = 2
+member Holostudio.Avatar.Core.ApplyResult.Unchanged = 1
+member Holostudio.Avatar.Core.AvatarActivity.ChangingOutfit = 1 << 1
+member Holostudio.Avatar.Core.AvatarActivity.None = 0
+member Holostudio.Avatar.Core.AvatarActivity.Rebuilding = 1 << 0
+member Holostudio.Avatar.Core.AvatarDimensions.ShoulderWidthM : float { get; }
+member Holostudio.Avatar.Core.AvatarDimensions.TotalHeightM : float { get; }
+member Holostudio.Avatar.Core.AvatarDimensions.ctor(float, float)
+member Holostudio.Avatar.Core.AvatarFault.BuildFailed = 2
+member Holostudio.Avatar.Core.AvatarFault.ContentUnavailable = 1
+member Holostudio.Avatar.Core.AvatarFault.None = 0
+member Holostudio.Avatar.Core.AvatarReference.Character : CharacterId { get; }
+member Holostudio.Avatar.Core.AvatarReference.Create(AvatarSourceId, CharacterId, OutfitId, PoseId) : AvatarReference [static]
+member Holostudio.Avatar.Core.AvatarReference.CurrentFormatVersion : int [const]
+member Holostudio.Avatar.Core.AvatarReference.FormatVersion : int { get; }
+member Holostudio.Avatar.Core.AvatarReference.IsReadOnly : bool { get; }
+member Holostudio.Avatar.Core.AvatarReference.Outfit : OutfitId { get; }
+member Holostudio.Avatar.Core.AvatarReference.Parameters : OpaqueJson? { get; }
+member Holostudio.Avatar.Core.AvatarReference.Pose : PoseId { get; }
+member Holostudio.Avatar.Core.AvatarReference.Source : AvatarSourceId { get; }
+member Holostudio.Avatar.Core.AvatarReference.TryWithOutfit(OutfitId, out AvatarReference) : bool
+member Holostudio.Avatar.Core.AvatarReference.TryWithParameters(OpaqueJson?, out AvatarReference) : bool
+member Holostudio.Avatar.Core.AvatarReference.TryWithPose(PoseId, out AvatarReference) : bool
+member Holostudio.Avatar.Core.AvatarReference.UnknownMembers : IReadOnlyList<UnknownMember> { get; }
+member Holostudio.Avatar.Core.AvatarReference.ctor(int, AvatarSourceId, CharacterId, OutfitId, PoseId, OpaqueJson?, IReadOnlyList<UnknownMember>)
+member Holostudio.Avatar.Core.AvatarSourceId.Equals(AvatarSourceId) : bool
+member Holostudio.Avatar.Core.AvatarSourceId.Equals(object) : bool [override]
+member Holostudio.Avatar.Core.AvatarSourceId.GetHashCode() : int [override]
+member Holostudio.Avatar.Core.AvatarSourceId.ToString() : string [override]
+member Holostudio.Avatar.Core.AvatarSourceId.Value : string { get; }
+member Holostudio.Avatar.Core.AvatarSourceId.ctor(string)
+member Holostudio.Avatar.Core.AvatarSourceId.operator !=(AvatarSourceId, AvatarSourceId) : bool
+member Holostudio.Avatar.Core.AvatarSourceId.operator ==(AvatarSourceId, AvatarSourceId) : bool
+member Holostudio.Avatar.Core.BodyCapsule.Bone : Transform { get; }
+member Holostudio.Avatar.Core.BodyCapsule.LocalEnd : Vector3 { get; }
+member Holostudio.Avatar.Core.BodyCapsule.LocalStart : Vector3 { get; }
+member Holostudio.Avatar.Core.BodyCapsule.RadiusM : float { get; }
+member Holostudio.Avatar.Core.BodyCapsule.Region : BodyRegion { get; }
+member Holostudio.Avatar.Core.BodyCapsule.ctor(BodyRegion, Transform, Vector3, Vector3, float)
+member Holostudio.Avatar.Core.BodyRegion.Arms = 2
+member Holostudio.Avatar.Core.BodyRegion.Head = 0
+member Holostudio.Avatar.Core.BodyRegion.Legs = 3
+member Holostudio.Avatar.Core.BodyRegion.Torso = 1
+member Holostudio.Avatar.Core.Capabilities.BodyEdit : Capability [readonly static]
+member Holostudio.Avatar.Core.Capabilities.ClothSecondaryMotion : Capability [readonly static]
+member Holostudio.Avatar.Core.Capabilities.FaceBlinkTexture : Capability [readonly static]
+member Holostudio.Avatar.Core.Capabilities.FaceEdit : Capability [readonly static]
+member Holostudio.Avatar.Core.Capabilities.FaceExpressions : Capability [readonly static]
+member Holostudio.Avatar.Core.Capabilities.GarmentBakedSets : Capability [readonly static]
+member Holostudio.Avatar.Core.Capabilities.GarmentModular : Capability [readonly static]
+member Holostudio.Avatar.Core.Capabilities.HairSlot : Capability [readonly static]
+member Holostudio.Avatar.Core.Capabilities.InteractHand : Capability [readonly static]
+member Holostudio.Avatar.Core.Capabilities.MaterialSkinTint : Capability [readonly static]
+member Holostudio.Avatar.Core.Capabilities.MeasureMetric : Capability [readonly static]
+member Holostudio.Avatar.Core.Capabilities.PoseLibrary : Capability [readonly static]
+member Holostudio.Avatar.Core.Capabilities.PoseManual : Capability [readonly static]
+member Holostudio.Avatar.Core.Capabilities.TryParse(string, out Capability) : bool [static]
+member Holostudio.Avatar.Core.Capability.Equals(Capability) : bool
+member Holostudio.Avatar.Core.Capability.Equals(object) : bool [override]
+member Holostudio.Avatar.Core.Capability.GetHashCode() : int [override]
+member Holostudio.Avatar.Core.Capability.Id : string { get; }
+member Holostudio.Avatar.Core.Capability.IsDeclarable : bool { get; }
+member Holostudio.Avatar.Core.Capability.Kind : CapabilityKind { get; }
+member Holostudio.Avatar.Core.Capability.ToString() : string [override]
+member Holostudio.Avatar.Core.Capability.operator !=(Capability, Capability) : bool
+member Holostudio.Avatar.Core.Capability.operator ==(Capability, Capability) : bool
+member Holostudio.Avatar.Core.CapabilityKind.Behavioral = 2
+member Holostudio.Avatar.Core.CapabilityKind.Descriptive = 1
+member Holostudio.Avatar.Core.CapabilityKind.Reserved = 0
+member Holostudio.Avatar.Core.CapabilitySet.Empty : CapabilitySet { get; } [static]
+member Holostudio.Avatar.Core.CapabilitySet.Has(Capability) : bool
+member Holostudio.Avatar.Core.CapabilitySet.ctor(IEnumerable<Capability>)
+member Holostudio.Avatar.Core.CharacterId.Equals(CharacterId) : bool
+member Holostudio.Avatar.Core.CharacterId.Equals(object) : bool [override]
+member Holostudio.Avatar.Core.CharacterId.GetHashCode() : int [override]
+member Holostudio.Avatar.Core.CharacterId.ToString() : string [override]
+member Holostudio.Avatar.Core.CharacterId.Value : string { get; }
+member Holostudio.Avatar.Core.CharacterId.ctor(string)
+member Holostudio.Avatar.Core.CharacterId.operator !=(CharacterId, CharacterId) : bool
+member Holostudio.Avatar.Core.CharacterId.operator ==(CharacterId, CharacterId) : bool
+member Holostudio.Avatar.Core.DerivedOutputs.Colliders : IReadOnlyList<BodyCapsule> { get; }
+member Holostudio.Avatar.Core.DerivedOutputs.Dimensions : AvatarDimensions { get; }
+member Holostudio.Avatar.Core.DerivedOutputs.TryGet<TOutput>(out TOutput) : bool
+member Holostudio.Avatar.Core.DerivedOutputs.ctor(AvatarDimensions, IReadOnlyList<BodyCapsule>, IReadOnlyList<IDerivedOutput> = null)
+member Holostudio.Avatar.Core.GovernedByAttribute.CapabilityId : string { get; }
+member Holostudio.Avatar.Core.GovernedByAttribute.ctor(string)
+member Holostudio.Avatar.Core.IAvatarInstance.Activity : AvatarActivity { get; }
+member Holostudio.Avatar.Core.IAvatarInstance.Apply(AvatarReference) : ApplyResult
+member Holostudio.Avatar.Core.IAvatarInstance.Capabilities : ICapabilitySet { get; }
+member Holostudio.Avatar.Core.IAvatarInstance.Fault : AvatarFault { get; }
+member Holostudio.Avatar.Core.IAvatarInstance.Outputs : DerivedOutputs { get; }
+member Holostudio.Avatar.Core.IAvatarInstance.Reference : AvatarReference { get; }
+member Holostudio.Avatar.Core.IAvatarInstance.Root : Transform { get; }
+member Holostudio.Avatar.Core.IAvatarInstance.StateChanged : event Action<IAvatarInstance>
+member Holostudio.Avatar.Core.IAvatarInstance.Surfaces : IReadOnlyList<IAvatarSurface> { get; }
+member Holostudio.Avatar.Core.IAvatarInstance.TryGetFacet<TFacet>(out TFacet) : bool
+member Holostudio.Avatar.Core.IAvatarSource.Id : AvatarSourceId { get; }
+member Holostudio.Avatar.Core.IAvatarSource.Resolve(AvatarReference) : ResolveResult
+member Holostudio.Avatar.Core.IAvatarSurface.Albedo : Texture { get; }
+member Holostudio.Avatar.Core.IAvatarSurface.AlbedoScaleOffset : Vector4 { get; }
+member Holostudio.Avatar.Core.IAvatarSurface.BaseColor : Color { get; }
+member Holostudio.Avatar.Core.IAvatarSurface.Renderer : Renderer { get; }
+member Holostudio.Avatar.Core.IAvatarSurface.SourceMaterial : Material { get; }
+member Holostudio.Avatar.Core.IAvatarSurface.SubmeshIndex : int { get; }
+member Holostudio.Avatar.Core.ICapabilitySet.Has(Capability) : bool
+member Holostudio.Avatar.Core.IMaterialSkinTintFacet.Tint : float { get; set; }
+member Holostudio.Avatar.Core.OpaqueJson.Equals(OpaqueJson) : bool
+member Holostudio.Avatar.Core.OpaqueJson.Equals(object) : bool [override]
+member Holostudio.Avatar.Core.OpaqueJson.GetHashCode() : int [override]
+member Holostudio.Avatar.Core.OpaqueJson.Text : string { get; }
+member Holostudio.Avatar.Core.OpaqueJson.ToString() : string [override]
+member Holostudio.Avatar.Core.OpaqueJson.ctor(string)
+member Holostudio.Avatar.Core.OutfitId.Equals(OutfitId) : bool
+member Holostudio.Avatar.Core.OutfitId.Equals(object) : bool [override]
+member Holostudio.Avatar.Core.OutfitId.GetHashCode() : int [override]
+member Holostudio.Avatar.Core.OutfitId.ToString() : string [override]
+member Holostudio.Avatar.Core.OutfitId.Value : string { get; }
+member Holostudio.Avatar.Core.OutfitId.ctor(string)
+member Holostudio.Avatar.Core.OutfitId.operator !=(OutfitId, OutfitId) : bool
+member Holostudio.Avatar.Core.OutfitId.operator ==(OutfitId, OutfitId) : bool
+member Holostudio.Avatar.Core.PoseId.Equals(PoseId) : bool
+member Holostudio.Avatar.Core.PoseId.Equals(object) : bool [override]
+member Holostudio.Avatar.Core.PoseId.GetHashCode() : int [override]
+member Holostudio.Avatar.Core.PoseId.ToString() : string [override]
+member Holostudio.Avatar.Core.PoseId.Value : string { get; }
+member Holostudio.Avatar.Core.PoseId.ctor(string)
+member Holostudio.Avatar.Core.PoseId.operator !=(PoseId, PoseId) : bool
+member Holostudio.Avatar.Core.PoseId.operator ==(PoseId, PoseId) : bool
+member Holostudio.Avatar.Core.ResolveResult.Failed(ResolveStatus) : ResolveResult [static]
+member Holostudio.Avatar.Core.ResolveResult.Instance : IAvatarInstance { get; }
+member Holostudio.Avatar.Core.ResolveResult.IsResolved : bool { get; }
+member Holostudio.Avatar.Core.ResolveResult.Resolved(IAvatarInstance) : ResolveResult [static]
+member Holostudio.Avatar.Core.ResolveResult.Status : ResolveStatus { get; }
+member Holostudio.Avatar.Core.ResolveStatus.ContentUnavailable = 5
+member Holostudio.Avatar.Core.ResolveStatus.PoseRejected = 4
+member Holostudio.Avatar.Core.ResolveStatus.Resolved = 0
+member Holostudio.Avatar.Core.ResolveStatus.SourceMismatch = 1
+member Holostudio.Avatar.Core.ResolveStatus.UnknownCharacter = 2
+member Holostudio.Avatar.Core.ResolveStatus.UnknownOutfit = 3
+member Holostudio.Avatar.Core.UnknownMember.Name : string { get; }
+member Holostudio.Avatar.Core.UnknownMember.RawName : string { get; }
+member Holostudio.Avatar.Core.UnknownMember.Value : OpaqueJson { get; }
+member Holostudio.Avatar.Core.UnknownMember.ctor(string, string, OpaqueJson)
+type Holostudio.Avatar.Core.ApplyResult enum
+type Holostudio.Avatar.Core.AvatarActivity enum
+type Holostudio.Avatar.Core.AvatarDimensions struct
+type Holostudio.Avatar.Core.AvatarFault enum
+type Holostudio.Avatar.Core.AvatarReference class
+type Holostudio.Avatar.Core.AvatarSourceId struct : IEquatable<AvatarSourceId>
+type Holostudio.Avatar.Core.BodyCapsule struct
+type Holostudio.Avatar.Core.BodyRegion enum
+type Holostudio.Avatar.Core.Capabilities class
+type Holostudio.Avatar.Core.Capability struct : IEquatable<Capability>
+type Holostudio.Avatar.Core.CapabilityKind enum
+type Holostudio.Avatar.Core.CapabilitySet class : ICapabilitySet
+type Holostudio.Avatar.Core.CharacterId struct : IEquatable<CharacterId>
+type Holostudio.Avatar.Core.DerivedOutputs class
+type Holostudio.Avatar.Core.GovernedByAttribute class : Attribute
+type Holostudio.Avatar.Core.IAvatarFacet interface
+type Holostudio.Avatar.Core.IAvatarInstance interface : IDisposable
+type Holostudio.Avatar.Core.IAvatarSource interface
+type Holostudio.Avatar.Core.IAvatarSurface interface
+type Holostudio.Avatar.Core.ICapabilitySet interface
+type Holostudio.Avatar.Core.IDerivedOutput interface
+type Holostudio.Avatar.Core.IMaterialSkinTintFacet interface : IAvatarFacet
+type Holostudio.Avatar.Core.OpaqueJson struct : IEquatable<OpaqueJson>
+type Holostudio.Avatar.Core.OutfitId struct : IEquatable<OutfitId>
+type Holostudio.Avatar.Core.PoseId struct : IEquatable<PoseId>
+type Holostudio.Avatar.Core.ResolveResult struct
+type Holostudio.Avatar.Core.ResolveStatus enum
+type Holostudio.Avatar.Core.UnknownMember struct

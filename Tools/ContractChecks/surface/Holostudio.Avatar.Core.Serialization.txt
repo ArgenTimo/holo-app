@@ -1,0 +1,77 @@
+# Public surface of Holostudio.Avatar.Core.Serialization, recorded by Tools/check-contracts.sh --update-surface.
+# A removal is forbidden; an addition is a minor version. Review a diff here as a contract change.
+member Holostudio.Avatar.Core.Serialization.AvatarReferenceError.BadVersion
+member Holostudio.Avatar.Core.Serialization.AvatarReferenceError.DuplicateKey
+member Holostudio.Avatar.Core.Serialization.AvatarReferenceError.EmptyValue
+member Holostudio.Avatar.Core.Serialization.AvatarReferenceError.MalformedJson
+member Holostudio.Avatar.Core.Serialization.AvatarReferenceError.MissingKey
+member Holostudio.Avatar.Core.Serialization.AvatarReferenceError.None = 0
+member Holostudio.Avatar.Core.Serialization.AvatarReferenceError.NotAnObject
+member Holostudio.Avatar.Core.Serialization.AvatarReferenceError.WrongType
+member Holostudio.Avatar.Core.Serialization.AvatarReferenceJson.Parse(string) : AvatarReferenceParseResult [static]
+member Holostudio.Avatar.Core.Serialization.AvatarReferenceJson.Parse(string, JsonLimits) : AvatarReferenceParseResult [static]
+member Holostudio.Avatar.Core.Serialization.AvatarReferenceJson.Write(AvatarReference) : string [static]
+member Holostudio.Avatar.Core.Serialization.AvatarReferenceParseResult.Detail : string { get; }
+member Holostudio.Avatar.Core.Serialization.AvatarReferenceParseResult.Error : AvatarReferenceError { get; }
+member Holostudio.Avatar.Core.Serialization.AvatarReferenceParseResult.IsValid : bool { get; }
+member Holostudio.Avatar.Core.Serialization.AvatarReferenceParseResult.JsonError : JsonError { get; }
+member Holostudio.Avatar.Core.Serialization.AvatarReferenceParseResult.Value : AvatarReference { get; }
+member Holostudio.Avatar.Core.Serialization.JsonError.Code : JsonErrorCode { get; }
+member Holostudio.Avatar.Core.Serialization.JsonError.Position : int { get; }
+member Holostudio.Avatar.Core.Serialization.JsonError.ToString() : string [override]
+member Holostudio.Avatar.Core.Serialization.JsonError.ctor(JsonErrorCode, int)
+member Holostudio.Avatar.Core.Serialization.JsonErrorCode.ByteOrderMark
+member Holostudio.Avatar.Core.Serialization.JsonErrorCode.ControlCharacterInString
+member Holostudio.Avatar.Core.Serialization.JsonErrorCode.DepthExceeded
+member Holostudio.Avatar.Core.Serialization.JsonErrorCode.DocumentTooLarge
+member Holostudio.Avatar.Core.Serialization.JsonErrorCode.DuplicateKey
+member Holostudio.Avatar.Core.Serialization.JsonErrorCode.InvalidEscape
+member Holostudio.Avatar.Core.Serialization.JsonErrorCode.InvalidLiteral
+member Holostudio.Avatar.Core.Serialization.JsonErrorCode.InvalidNumber
+member Holostudio.Avatar.Core.Serialization.JsonErrorCode.InvalidSurrogate
+member Holostudio.Avatar.Core.Serialization.JsonErrorCode.InvalidUtf8
+member Holostudio.Avatar.Core.Serialization.JsonErrorCode.None = 0
+member Holostudio.Avatar.Core.Serialization.JsonErrorCode.StringTooLong
+member Holostudio.Avatar.Core.Serialization.JsonErrorCode.TrailingContent
+member Holostudio.Avatar.Core.Serialization.JsonErrorCode.UnexpectedCharacter
+member Holostudio.Avatar.Core.Serialization.JsonErrorCode.UnexpectedEnd
+member Holostudio.Avatar.Core.Serialization.JsonKind.Array
+member Holostudio.Avatar.Core.Serialization.JsonKind.False
+member Holostudio.Avatar.Core.Serialization.JsonKind.Null
+member Holostudio.Avatar.Core.Serialization.JsonKind.Number
+member Holostudio.Avatar.Core.Serialization.JsonKind.Object
+member Holostudio.Avatar.Core.Serialization.JsonKind.String
+member Holostudio.Avatar.Core.Serialization.JsonKind.True
+member Holostudio.Avatar.Core.Serialization.JsonLimits.Default : JsonLimits [readonly static]
+member Holostudio.Avatar.Core.Serialization.JsonLimits.MaxDepth : int { get; }
+member Holostudio.Avatar.Core.Serialization.JsonLimits.MaxDocumentLength : int { get; }
+member Holostudio.Avatar.Core.Serialization.JsonLimits.MaxStringLength : int { get; }
+member Holostudio.Avatar.Core.Serialization.JsonLimits.ctor(int, int, int)
+member Holostudio.Avatar.Core.Serialization.JsonMember.Name : string { get; }
+member Holostudio.Avatar.Core.Serialization.JsonMember.RawName(string) : string
+member Holostudio.Avatar.Core.Serialization.JsonMember.RawNameLength : int { get; }
+member Holostudio.Avatar.Core.Serialization.JsonMember.RawNameStart : int { get; }
+member Holostudio.Avatar.Core.Serialization.JsonMember.Value : JsonSpan { get; }
+member Holostudio.Avatar.Core.Serialization.JsonMember.ctor(string, int, int, JsonSpan)
+member Holostudio.Avatar.Core.Serialization.JsonScanner.DecodeString(string, JsonSpan) : string [static]
+member Holostudio.Avatar.Core.Serialization.JsonScanner.ReadArray(string, JsonSpan) : IReadOnlyList<JsonSpan> [static]
+member Holostudio.Avatar.Core.Serialization.JsonScanner.TryDecodeUtf8(byte[], out string, out JsonError) : bool [static]
+member Holostudio.Avatar.Core.Serialization.JsonScanner.TryReadObject(string, JsonSpan, bool, out IReadOnlyList<JsonMember>, out JsonError) : bool [static]
+member Holostudio.Avatar.Core.Serialization.JsonScanner.TryScan(string, JsonLimits, out JsonSpan, out JsonError) : bool [static]
+member Holostudio.Avatar.Core.Serialization.JsonSpan.Kind : JsonKind { get; }
+member Holostudio.Avatar.Core.Serialization.JsonSpan.Length : int { get; }
+member Holostudio.Avatar.Core.Serialization.JsonSpan.Slice(string) : string
+member Holostudio.Avatar.Core.Serialization.JsonSpan.Start : int { get; }
+member Holostudio.Avatar.Core.Serialization.JsonSpan.ctor(JsonKind, int, int)
+member Holostudio.Avatar.Core.Serialization.JsonWriter.AppendString(StringBuilder, string) : void [static]
+type Holostudio.Avatar.Core.Serialization.AvatarReferenceError enum
+type Holostudio.Avatar.Core.Serialization.AvatarReferenceJson class
+type Holostudio.Avatar.Core.Serialization.AvatarReferenceParseResult struct
+type Holostudio.Avatar.Core.Serialization.JsonError struct
+type Holostudio.Avatar.Core.Serialization.JsonErrorCode enum
+type Holostudio.Avatar.Core.Serialization.JsonKind enum
+type Holostudio.Avatar.Core.Serialization.JsonLimits class
+type Holostudio.Avatar.Core.Serialization.JsonMember struct
+type Holostudio.Avatar.Core.Serialization.JsonScanner class
+type Holostudio.Avatar.Core.Serialization.JsonSpan struct
+type Holostudio.Avatar.Core.Serialization.JsonWriter class

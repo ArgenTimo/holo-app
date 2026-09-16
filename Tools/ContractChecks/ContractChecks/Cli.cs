@@ -13,14 +13,21 @@ public static class Cli
     {
         string? root = null;
         string? configPath = null;
+        var updateSurface = false;
 
         for (var i = 0; i < args.Length; i++)
         {
             var arg = args[i];
             if (arg is "-h" or "--help")
             {
-                stdout.WriteLine("usage: ContractChecks [--root <repo>] [--config <rules.json>]");
+                stdout.WriteLine("usage: ContractChecks [--root <repo>] [--config <rules.json>] [--update-surface]");
                 return ExitClean;
+            }
+
+            if (arg is "--update-surface")
+            {
+                updateSurface = true;
+                continue;
             }
 
             if ((arg is "--root" or "--config") && i + 1 < args.Length)
@@ -52,6 +59,15 @@ public static class Cli
         {
             stderr.WriteLine($"contract-checks: cannot load config '{configPath}': {e.Message}");
             return ExitError;
+        }
+
+        if (updateSurface)
+        {
+            // Recording is deliberate and separate: the checks never rewrite the baseline they are checking against.
+            foreach (var line in PublicSurfaceCheck.Write(Workspace.Load(root, config), config))
+                stdout.WriteLine(line);
+            stdout.WriteLine("contract-checks: public surface recorded; review the diff as a contract change");
+            return ExitClean;
         }
 
         var violations = ContractCheckRunner.Run(root, config);

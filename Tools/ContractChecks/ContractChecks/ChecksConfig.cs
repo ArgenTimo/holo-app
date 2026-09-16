@@ -12,6 +12,7 @@ public sealed class ChecksConfig
     public TestAssemblyRule TestAssemblies { get; set; } = new();
     public TypeBranchingRule TypeBranching { get; set; } = new();
     public CapabilityMatchingRule CapabilityMatching { get; set; } = new();
+    public PublicSurfaceRule PublicSurface { get; set; } = new();
 
     private static readonly JsonSerializerOptions Options = new()
     {
@@ -76,6 +77,13 @@ public sealed class TypeBranchingRule
     public string SourceIdType { get; set; } = "";
     public string SourceMemberName { get; set; } = "";
     public List<string> SourceAllowedPaths { get; set; } = new();
+}
+
+/// <summary>Where the recorded public surface of each shared assembly lives (02 §2.1: a versioned contract).</summary>
+public sealed class PublicSurfaceRule
+{
+    public string BaselineDirectory { get; set; } = "";
+    public List<string> Assemblies { get; set; } = new();
 }
 
 public sealed class CapabilityMatchingRule

@@ -10,6 +10,7 @@ public static class ContractCheckRunner
             .Concat(AssemblyIsolationCheck.Run(workspace, config))
             .Concat(TypeBranchingCheck.Run(workspace, config))
             .Concat(CapabilityMatchingCheck.Run(workspace, config))
+            .Concat(PublicSurfaceCheck.Run(workspace, config))
             .Distinct()
             .OrderBy(v => v.Path, StringComparer.Ordinal)
             .ThenBy(v => v.Line)

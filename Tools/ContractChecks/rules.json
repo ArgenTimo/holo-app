@@ -58,6 +58,18 @@
     ]
   },
 
+  // The shared packages are a versioned contract (02 §2.1). Their public surface is recorded here, and any
+  // difference fails: a removal because it is forbidden, an addition because it must move the version and the
+  // CHANGELOG. Record a reviewed change with Tools/check-contracts.sh --update-surface.
+  "publicSurface": {
+    "baselineDirectory": "Tools/ContractChecks/surface",
+    "assemblies": [
+      "Holostudio.Avatar.Core",
+      "Holostudio.Avatar.Core.Serialization",
+      "Holostudio.Avatar.Presentation"
+    ]
+  },
+
   "capabilityMatching": {
     "capabilitiesClass": "Capabilities",
     "nonMatchingMembers": ["TryParse"],

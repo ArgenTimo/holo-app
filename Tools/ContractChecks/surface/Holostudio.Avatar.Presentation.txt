@@ -1,0 +1,193 @@
+# Public surface of Holostudio.Avatar.Presentation, recorded by Tools/check-contracts.sh --update-surface.
+# A removal is forbidden; an addition is a minor version. Review a diff here as a contract change.
+member Holostudio.Avatar.Presentation.CapsuleMath.ClosestPointOnSegment(Vector3, Vector3, Vector3) : Vector3 [static]
+member Holostudio.Avatar.Presentation.CapsuleMath.FindContaining(Vector3, List<WorldCapsule>) : int [static]
+member Holostudio.Avatar.Presentation.CapsuleMath.RayToSegment(Ray, Vector3, Vector3, out Vector3, out Vector3) : float [static]
+member Holostudio.Avatar.Presentation.CapsuleMath.ToWorld(IReadOnlyList<BodyCapsule>, List<WorldCapsule>) : void [static]
+member Holostudio.Avatar.Presentation.DegradableComponents.chromaticSeparation : bool
+member Holostudio.Avatar.Presentation.DegradableComponents.dropout : bool
+member Holostudio.Avatar.Presentation.DegradableComponents.tearBands : bool
+member Holostudio.Avatar.Presentation.DegradableComponents.vertexDisplacement : bool
+member Holostudio.Avatar.Presentation.DropoutSettings.cooldown : float
+member Holostudio.Avatar.Presentation.DropoutSettings.maxDuration : float
+member Holostudio.Avatar.Presentation.DropoutSettings.minDuration : float
+member Holostudio.Avatar.Presentation.DropoutSettings.ratePerSecond : float
+member Holostudio.Avatar.Presentation.DropoutSettings.threshold : float
+member Holostudio.Avatar.Presentation.FrameTimeThermalSignal.Level : float { get; }
+member Holostudio.Avatar.Presentation.FrameTimeThermalSignal.Sample(float) : void
+member Holostudio.Avatar.Presentation.FrameTimeThermalSignal.ctor(float = 30f, float = 2f)
+member Holostudio.Avatar.Presentation.GlitchFrame.Clear() : void
+member Holostudio.Avatar.Presentation.GlitchFrame.Dropout : float
+member Holostudio.Avatar.Presentation.GlitchFrame.Global : float
+member Holostudio.Avatar.Presentation.GlitchFrame.Peak : float
+member Holostudio.Avatar.Presentation.GlitchFrame.PointCount : int
+member Holostudio.Avatar.Presentation.GlitchFrame.Points : Vector4[] [readonly]
+member Holostudio.Avatar.Presentation.GlitchFrame.Sustained : float
+member Holostudio.Avatar.Presentation.GlitchFrame.Weights : float[] [readonly]
+member Holostudio.Avatar.Presentation.GlitchInputClass.Baseline = 1
+member Holostudio.Avatar.Presentation.GlitchInputClass.Held = 3
+member Holostudio.Avatar.Presentation.GlitchInputClass.Instant = 2
+member Holostudio.Avatar.Presentation.GlitchInputClass.Reserved = 0
+member Holostudio.Avatar.Presentation.GlitchInputDefinition.ctor()
+member Holostudio.Avatar.Presentation.GlitchInputDefinition.ctor(string, GlitchInputClass, bool, bool)
+member Holostudio.Avatar.Presentation.GlitchInputDefinition.id : string
+member Holostudio.Avatar.Presentation.GlitchInputDefinition.inputClass : GlitchInputClass
+member Holostudio.Avatar.Presentation.GlitchInputDefinition.spatial : bool
+member Holostudio.Avatar.Presentation.GlitchInputDefinition.sustained : bool
+member Holostudio.Avatar.Presentation.GlitchInputs.IdleFlicker : string [const]
+member Holostudio.Avatar.Presentation.GlitchInputs.OutfitChange : string [const]
+member Holostudio.Avatar.Presentation.GlitchInputs.ParticleIntersection : string [const]
+member Holostudio.Avatar.Presentation.GlitchInputs.Rebuild : string [const]
+member Holostudio.Avatar.Presentation.GlitchInputs.SceneIntersection : string [const]
+member Holostudio.Avatar.Presentation.GlitchInputs.Thermal : string [const]
+member Holostudio.Avatar.Presentation.GlitchInputs.TouchProximity : string [const]
+member Holostudio.Avatar.Presentation.GlitchMixer.Dropout : event Action<float>
+member Holostudio.Avatar.Presentation.GlitchMixer.Frame : GlitchFrame { get; }
+member Holostudio.Avatar.Presentation.GlitchMixer.GlitchBurst : event Action<float, string>
+member Holostudio.Avatar.Presentation.GlitchMixer.Impulse(string, float) : void
+member Holostudio.Avatar.Presentation.GlitchMixer.Impulse(string, float, Vector3, float) : void
+member Holostudio.Avatar.Presentation.GlitchMixer.Level(string) : float
+member Holostudio.Avatar.Presentation.GlitchMixer.Mode : PresentationMode { get; set; }
+member Holostudio.Avatar.Presentation.GlitchMixer.SetHeld(string, bool, float = 1f) : void
+member Holostudio.Avatar.Presentation.GlitchMixer.Tick(float) : void
+member Holostudio.Avatar.Presentation.GlitchMixer.ctor(PresentationConfig, int = 0)
+member Holostudio.Avatar.Presentation.HeldEnvelope.endPeak : float
+member Holostudio.Avatar.Presentation.HeldEnvelope.plateau : float
+member Holostudio.Avatar.Presentation.HeldEnvelope.startPeak : float
+member Holostudio.Avatar.Presentation.HologramLook.accent : Color
+member Holostudio.Avatar.Presentation.HologramLook.albedoTint : float
+member Holostudio.Avatar.Presentation.HologramLook.alphaCentre : float
+member Holostudio.Avatar.Presentation.HologramLook.alphaEdge : float
+member Holostudio.Avatar.Presentation.HologramLook.chromaticAmplitude : float
+member Holostudio.Avatar.Presentation.HologramLook.displacementBandSpeed : float
+member Holostudio.Avatar.Presentation.HologramLook.flickerDepth : float
+member Holostudio.Avatar.Presentation.HologramLook.fresnelPower : float
+member Holostudio.Avatar.Presentation.HologramLook.rimIntensity : float
+member Holostudio.Avatar.Presentation.HologramLook.scanlineDensity : float
+member Holostudio.Avatar.Presentation.HologramLook.scanlineSpeed : float
+member Holostudio.Avatar.Presentation.HologramLook.scanlineStrength : float
+member Holostudio.Avatar.Presentation.HologramLook.tearStrength : float
+member Holostudio.Avatar.Presentation.HologramLook.tearThreshold : float
+member Holostudio.Avatar.Presentation.HologramLook.thermalHueShift : float
+member Holostudio.Avatar.Presentation.HologramLook.vertexDisplacement : float
+member Holostudio.Avatar.Presentation.HologramPresenter.Avatar : IAvatarInstance { get; }
+member Holostudio.Avatar.Presentation.HologramPresenter.Bind(IAvatarInstance) : void
+member Holostudio.Avatar.Presentation.HologramPresenter.Config : PresentationConfig { get; }
+member Holostudio.Avatar.Presentation.HologramPresenter.DropoutStarted : event Action<float>
+member Holostudio.Avatar.Presentation.HologramPresenter.GlitchBurst : event Action<float, string>
+member Holostudio.Avatar.Presentation.HologramPresenter.HologramMaterial : Material { get; }
+member Holostudio.Avatar.Presentation.HologramPresenter.Initialise(PresentationConfig, Shader = null, int = 0) : void
+member Holostudio.Avatar.Presentation.HologramPresenter.KeywordChroma : string [const]
+member Holostudio.Avatar.Presentation.HologramPresenter.KeywordDisplace : string [const]
+member Holostudio.Avatar.Presentation.HologramPresenter.KeywordTear : string [const]
+member Holostudio.Avatar.Presentation.HologramPresenter.Mixer : GlitchMixer { get; }
+member Holostudio.Avatar.Presentation.HologramPresenter.Mode : PresentationMode { get; set; }
+member Holostudio.Avatar.Presentation.HologramPresenter.ModeChanged : event Action<PresentationMode>
+member Holostudio.Avatar.Presentation.HologramPresenter.ReportParticleHit(ParticleHit, float) : void
+member Holostudio.Avatar.Presentation.HologramPresenter.ReportTouch(Vector3, float) : void
+member Holostudio.Avatar.Presentation.HologramPresenter.SetThermal(float) : void
+member Holostudio.Avatar.Presentation.HologramPresenter.ShaderName : string [const]
+member Holostudio.Avatar.Presentation.HologramPresenter.Step(float) : void
+member Holostudio.Avatar.Presentation.HologramPresenter.Unbind() : void
+member Holostudio.Avatar.Presentation.IThermalSignal.Level : float { get; }
+member Holostudio.Avatar.Presentation.InstantEnvelope.Clamp() : void
+member Holostudio.Avatar.Presentation.InstantEnvelope.Evaluate(float) : float
+member Holostudio.Avatar.Presentation.InstantEnvelope.MaxTotal : float [const]
+member Holostudio.Avatar.Presentation.InstantEnvelope.MinTotal : float [const]
+member Holostudio.Avatar.Presentation.InstantEnvelope.Total : float { get; }
+member Holostudio.Avatar.Presentation.InstantEnvelope.attack : float
+member Holostudio.Avatar.Presentation.InstantEnvelope.release : float
+member Holostudio.Avatar.Presentation.ParticleHit.CapsuleIndex : int { get; }
+member Holostudio.Avatar.Presentation.ParticleHit.Region : BodyRegion { get; }
+member Holostudio.Avatar.Presentation.ParticleHit.WorldPoint : Vector3 { get; }
+member Holostudio.Avatar.Presentation.ParticleHit.ctor(Vector3, BodyRegion, int)
+member Holostudio.Avatar.Presentation.ParticleIntersectionDetector.Detect(IReadOnlyList<BodyCapsule>, IReadOnlyList<Vector3>, IReadOnlyList<uint>, int, List<ParticleHit>) : void
+member Holostudio.Avatar.Presentation.ParticleIntersectionDetector.Reset() : void
+member Holostudio.Avatar.Presentation.PresentationConfig.DefaultInputs() : List<GlitchInputDefinition> [static]
+member Holostudio.Avatar.Presentation.PresentationConfig.burstCooldown : float
+member Holostudio.Avatar.Presentation.PresentationConfig.components : DegradableComponents
+member Holostudio.Avatar.Presentation.PresentationConfig.defaultMode : PresentationMode
+member Holostudio.Avatar.Presentation.PresentationConfig.dropout : DropoutSettings
+member Holostudio.Avatar.Presentation.PresentationConfig.eventWeight : float
+member Holostudio.Avatar.Presentation.PresentationConfig.heldEnvelope : HeldEnvelope
+member Holostudio.Avatar.Presentation.PresentationConfig.idleFlickerFrequency : float
+member Holostudio.Avatar.Presentation.PresentationConfig.idleFlickerLevel : float
+member Holostudio.Avatar.Presentation.PresentationConfig.inputs : List<GlitchInputDefinition>
+member Holostudio.Avatar.Presentation.PresentationConfig.instantEnvelope : InstantEnvelope
+member Holostudio.Avatar.Presentation.PresentationConfig.look : HologramLook
+member Holostudio.Avatar.Presentation.PresentationConfig.particleBudget : int
+member Holostudio.Avatar.Presentation.PresentationConfig.particleHitRadius : float
+member Holostudio.Avatar.Presentation.PresentationConfig.sustainedFollow : SustainedFollow
+member Holostudio.Avatar.Presentation.PresentationConfig.sustainedWeight : float
+member Holostudio.Avatar.Presentation.PresentationConfig.touchMargin : float
+member Holostudio.Avatar.Presentation.PresentationConfig.touchRadius : float
+member Holostudio.Avatar.Presentation.PresentationMode.Hologram = 0
+member Holostudio.Avatar.Presentation.PresentationMode.Solid = 1
+member Holostudio.Avatar.Presentation.SpatialMask.Evaluate(Vector3, Vector4[], float[], int) : float [static]
+member Holostudio.Avatar.Presentation.SpatialMask.Falloff(float, float) : float [static]
+member Holostudio.Avatar.Presentation.SpatialMask.MaxPoints : int [const]
+member Holostudio.Avatar.Presentation.SustainedFollow.fallSeconds : float
+member Holostudio.Avatar.Presentation.SustainedFollow.riseSeconds : float
+member Holostudio.Avatar.Presentation.ThermalProducer.Configure(HologramPresenter, SignalSource) : void
+member Holostudio.Avatar.Presentation.ThermalProducer.SignalSource.FrameTime = 1
+member Holostudio.Avatar.Presentation.ThermalProducer.SignalSource.Simulated = 0
+member Holostudio.Avatar.Presentation.ThermalProducer.SimulatedLevel : float { get; set; }
+member Holostudio.Avatar.Presentation.TouchProximityProducer.Configure(HologramPresenter, Camera) : void
+member Holostudio.Avatar.Presentation.TouchProximityProducer.Report(Ray) : bool
+member Holostudio.Avatar.Presentation.WeatherPreset.CreateDust() : WeatherPreset [static]
+member Holostudio.Avatar.Presentation.WeatherPreset.CreateRain() : WeatherPreset [static]
+member Holostudio.Avatar.Presentation.WeatherPreset.CreateSnow() : WeatherPreset [static]
+member Holostudio.Avatar.Presentation.WeatherPreset.CreateSteam() : WeatherPreset [static]
+member Holostudio.Avatar.Presentation.WeatherPreset.colour : Color
+member Holostudio.Avatar.Presentation.WeatherPreset.direction : Vector3
+member Holostudio.Avatar.Presentation.WeatherPreset.emissionRate : float
+member Holostudio.Avatar.Presentation.WeatherPreset.intersectionStrength : float
+member Holostudio.Avatar.Presentation.WeatherPreset.lifetime : Vector2
+member Holostudio.Avatar.Presentation.WeatherPreset.maxParticles : int
+member Holostudio.Avatar.Presentation.WeatherPreset.presetId : string
+member Holostudio.Avatar.Presentation.WeatherPreset.size : Vector2
+member Holostudio.Avatar.Presentation.WeatherPreset.speed : Vector2
+member Holostudio.Avatar.Presentation.WeatherPreset.turbulence : float
+member Holostudio.Avatar.Presentation.WeatherPreset.velocityStretch : float
+member Holostudio.Avatar.Presentation.WeatherPreset.volumeOffset : Vector3
+member Holostudio.Avatar.Presentation.WeatherPreset.volumeSize : Vector3
+member Holostudio.Avatar.Presentation.WeatherSystem.Configure(HologramPresenter) : void
+member Holostudio.Avatar.Presentation.WeatherSystem.DetectIntersections() : int
+member Holostudio.Avatar.Presentation.WeatherSystem.EffectiveBudget : int { get; }
+member Holostudio.Avatar.Presentation.WeatherSystem.Intersected : event Action<ParticleHit>
+member Holostudio.Avatar.Presentation.WeatherSystem.Particles : ParticleSystem { get; }
+member Holostudio.Avatar.Presentation.WeatherSystem.Play(WeatherPreset) : void
+member Holostudio.Avatar.Presentation.WeatherSystem.Preset : WeatherPreset { get; }
+member Holostudio.Avatar.Presentation.WeatherSystem.Stop() : void
+member Holostudio.Avatar.Presentation.WorldCapsule.End : Vector3 { get; }
+member Holostudio.Avatar.Presentation.WorldCapsule.Index : int { get; }
+member Holostudio.Avatar.Presentation.WorldCapsule.Radius : float { get; }
+member Holostudio.Avatar.Presentation.WorldCapsule.Region : BodyRegion { get; }
+member Holostudio.Avatar.Presentation.WorldCapsule.Start : Vector3 { get; }
+member Holostudio.Avatar.Presentation.WorldCapsule.ctor(int, BodyRegion, Vector3, Vector3, float)
+type Holostudio.Avatar.Presentation.CapsuleMath class
+type Holostudio.Avatar.Presentation.DegradableComponents class
+type Holostudio.Avatar.Presentation.DropoutSettings class
+type Holostudio.Avatar.Presentation.FrameTimeThermalSignal class : IThermalSignal
+type Holostudio.Avatar.Presentation.GlitchFrame class
+type Holostudio.Avatar.Presentation.GlitchInputClass enum
+type Holostudio.Avatar.Presentation.GlitchInputDefinition class
+type Holostudio.Avatar.Presentation.GlitchInputs class
+type Holostudio.Avatar.Presentation.GlitchMixer class
+type Holostudio.Avatar.Presentation.HeldEnvelope class
+type Holostudio.Avatar.Presentation.HologramLook class
+type Holostudio.Avatar.Presentation.HologramPresenter class : MonoBehaviour
+type Holostudio.Avatar.Presentation.IThermalSignal interface
+type Holostudio.Avatar.Presentation.InstantEnvelope class
+type Holostudio.Avatar.Presentation.ParticleHit struct
+type Holostudio.Avatar.Presentation.ParticleIntersectionDetector class
+type Holostudio.Avatar.Presentation.PresentationConfig class : ScriptableObject
+type Holostudio.Avatar.Presentation.PresentationMode enum
+type Holostudio.Avatar.Presentation.SpatialMask class
+type Holostudio.Avatar.Presentation.SustainedFollow class
+type Holostudio.Avatar.Presentation.ThermalProducer class : MonoBehaviour
+type Holostudio.Avatar.Presentation.ThermalProducer.SignalSource enum
+type Holostudio.Avatar.Presentation.TouchProximityProducer class : MonoBehaviour
+type Holostudio.Avatar.Presentation.WeatherPreset class : ScriptableObject
+type Holostudio.Avatar.Presentation.WeatherSystem class : MonoBehaviour
+type Holostudio.Avatar.Presentation.WorldCapsule struct

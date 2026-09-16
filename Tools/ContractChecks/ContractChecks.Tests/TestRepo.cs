@@ -64,6 +64,14 @@ internal sealed class TestRepo : IDisposable
         return this;
     }
 
+    /// <summary>The repository these tests run inside, found from the rules file the checks are configured by.</summary>
+    public static string RepoRoot =>
+        Path.GetDirectoryName(Path.GetDirectoryName(Path.GetDirectoryName(RulesPath.Value)!)!)!;
+
+    public ChecksConfig Config() => ChecksConfig.Load(RulesPath.Value);
+
+    public Workspace LoadWorkspace() => Workspace.Load(Root, Config());
+
     public IReadOnlyList<Violation> Check() =>
         ContractCheckRunner.Run(Root, ChecksConfig.Load(RulesPath.Value));
 
