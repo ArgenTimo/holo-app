@@ -16,6 +16,10 @@ Add both paths to `typeBranching.sourceAllowedPaths` in `rules.json`, each
 listed explicitly. A source implementation naming its own id is construction, not
 a consumer branching on the source.
 
+Extended on 2026-09-15 with `Assets/App/AR/Tests/Editor/Support/`, the placeable
+avatar stub the AR placement tests build. Each addition is a named folder that
+contains avatar implementations only; the list is never widened to a whole module.
+
 ## Alternatives rejected
 
 - **Only flag `AvatarSourceId` in comparisons.** Syntax cannot tell a comparison of

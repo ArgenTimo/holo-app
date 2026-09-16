@@ -53,7 +53,8 @@
       "Assets/App/Shell/",
       // Avatar source implementations naming their own source id (decision 0005).
       "Assets/App/Dev/",
-      "Packages/com.holostudio.avatar.presentation/Tests/Editor/Support/"
+      "Packages/com.holostudio.avatar.presentation/Tests/Editor/Support/",
+      "Assets/App/AR/Tests/Editor/Support/"
     ]
   },
 

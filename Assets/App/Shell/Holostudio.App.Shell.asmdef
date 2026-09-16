@@ -5,6 +5,7 @@
         "Holostudio.Avatar.Core",
         "Holostudio.Avatar.Presentation",
         "Holostudio.Avatar.Baked",
+        "Holostudio.App.AR",
         "Holostudio.App.Catalog",
         "Holostudio.App.Commerce",
         "Holostudio.App.Engagement",

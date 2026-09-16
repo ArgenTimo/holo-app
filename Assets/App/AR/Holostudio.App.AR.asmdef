@@ -1,0 +1,16 @@
+{
+    "name": "Holostudio.App.AR",
+    "rootNamespace": "Holostudio.App.AR",
+    "references": [
+        "Holostudio.Avatar.Core"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

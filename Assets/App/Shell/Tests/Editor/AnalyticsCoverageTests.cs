@@ -24,7 +24,6 @@ namespace Holostudio.App.Shell.Tests
         /// </summary>
         private static readonly Dictionary<string, string> ExpectedGaps = new Dictionary<string, string>(StringComparer.Ordinal)
         {
-            ["ar_tracking_lost"] = "AR layer, S3 (needs a device)",
             ["asset_download_failed"] = "catalog delivery over the network, S5",
             ["crash"] = "crash reporting SDK, S5 (external service)",
             ["store_opened"] = "store screen, S5 (no UI yet)",
