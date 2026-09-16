@@ -66,6 +66,7 @@ namespace Holostudio.App.Dev
             {
                 _session = SandboxSession.Create(Application.dataPath);
                 _presentationAnalytics = new PresentationAnalyticsBridge(_presenter, _session.Analytics);
+                _session.Begin();
             }
             catch (System.Exception e)
             {
@@ -73,10 +74,17 @@ namespace Holostudio.App.Dev
             }
         }
 
+        private void Update()
+        {
+            // Frame time and thermal load are the technical events (09 §9.1); the simulated thermal slider feeds both
+            // the glitch and the analytics, so what is reported is what is seen.
+            _session?.Tick(Time.unscaledDeltaTime, _thermal != null ? _thermal.SimulatedLevel : 0f);
+        }
+
         private void OnDestroy()
         {
             _presentationAnalytics?.Dispose();
-            _session?.Analytics.Flush();
+            _session?.End();
             _avatar?.Dispose();
         }
 

@@ -162,6 +162,33 @@ namespace Holostudio.App.Dev.Tests
         }
 
         [Test]
+        public void Beginning_and_ending_the_sandbox_reports_the_session()
+        {
+            _session.Begin();
+            _clock.Now = _clock.Now.AddSeconds(90);
+            _session.End();
+
+            var sent = Flush().Select(e => e.Name).ToList();
+            CollectionAssert.AreEqual(new[] { "app_open", "session_start", "session_end" }, sent.Where(n => n != "fps_sample"));
+            Assert.AreEqual(90d, (double)_sink.Sent.Single(e => e.Name == "session_end").Properties["duration_s"], 1e-6);
+        }
+
+        [Test]
+        public void A_minute_of_frames_reports_one_technical_sample()
+        {
+            _session.Begin();
+            // A second past the minute: summing 1800 frames of 1/30 s lands just under 60 s in binary floating point,
+            // so the boundary would not be crossed and the sample would arrive on a later frame.
+            for (var frame = 0; frame < 30 * 61; frame++) _session.Tick(1d / 30d, thermalLevel: 0.6f);
+
+            var sent = Flush();
+            var sample = sent.Single(e => e.Name == "fps_sample");
+            Assert.AreEqual(1L, sample.Properties["minute"]);
+            Assert.AreEqual(33.3d, (double)sample.Properties["frame_ms_p50"], 0.5);
+            Assert.AreEqual("serious", (string)sent.Single(e => e.Name == "thermal_state").Properties["state"]);
+        }
+
+        [Test]
         public void Every_sandbox_action_reaches_analytics()
         {
             var camera = Own(new GameObject("Camera")).AddComponent<Camera>();

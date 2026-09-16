@@ -32,8 +32,12 @@ namespace Holostudio.App.Dev
         private SandboxSession(CatalogManifest catalog, EntitlementService entitlements, JsonSkuCatalog skus,
             PromoCodeRedeemer promoCodes, DailyPulls pulls, CaptureAllowance allowance, CaptureService capture,
             AnalyticsService analytics, CaptureAnalyticsBridge captureAnalytics, EngagementAnalyticsBridge engagementAnalytics,
+            FunnelAnalytics funnel, SessionAnalytics session, PerformanceAnalytics performance,
             AppVersion clientVersion)
         {
+            Funnel = funnel;
+            Session = session;
+            Performance = performance;
             Catalog = catalog;
             Entitlements = entitlements;
             Skus = skus;
@@ -57,6 +61,9 @@ namespace Holostudio.App.Dev
         public AnalyticsService Analytics { get; }
         public CaptureAnalyticsBridge CaptureAnalytics { get; }
         public EngagementAnalyticsBridge EngagementAnalytics { get; }
+        public FunnelAnalytics Funnel { get; }
+        public SessionAnalytics Session { get; }
+        public PerformanceAnalytics Performance { get; }
         public AppVersion ClientVersion { get; }
 
         /// <summary>Recent actions, newest last, for the on-screen panel.</summary>
@@ -89,6 +96,10 @@ namespace Holostudio.App.Dev
             var analytics = new AnalyticsService(sink ?? new LoggingAnalyticsSink(),
                 new AnalyticsContext("editor", Application.version, catalogResult.Manifest.CatalogVersion, SystemInfo.deviceModel));
 
+            // One milestones object for the whole session: first_photo and first_placement are once per install.
+            var milestones = new FunnelMilestones();
+            Func<DateTimeOffset> wallClock = () => engagementClock.Now;
+
             return new SandboxSession(
                 catalogResult.Manifest,
                 entitlements,
@@ -98,9 +109,32 @@ namespace Holostudio.App.Dev
                 allowance,
                 new CaptureService(allowance, watermark, new WatermarkSettings(), new RecordingShareSheet(), renderer),
                 analytics,
-                new CaptureAnalyticsBridge(analytics, new FunnelMilestones()),
+                new CaptureAnalyticsBridge(analytics, milestones),
                 new EngagementAnalyticsBridge(analytics),
+                new FunnelAnalytics(analytics, milestones, wallClock),
+                new SessionAnalytics(analytics, wallClock),
+                new PerformanceAnalytics(analytics),
                 new AppVersion(0, 1, 0));
+        }
+
+        /// <summary>Launch: the funnel's first step and the session clock.</summary>
+        public void Begin()
+        {
+            Funnel.AppOpen();
+            Session.BeginSession();
+            Note("session started");
+        }
+
+        /// <summary>Every frame: frame time and the current thermal level feed the technical events.</summary>
+        public void Tick(double deltaSeconds, float thermalLevel) => Performance.Tick(deltaSeconds, thermalLevel);
+
+        /// <summary>Quit or background: close the session, send the partial minute, then deliver everything.</summary>
+        public void End()
+        {
+            Session.EndSession();
+            Performance.Flush();
+            Analytics.Flush();
+            Note("session ended");
         }
 
         public IReadOnlyList<CollectionItem> Collection() => CollectionModel.Build(Catalog, Entitlements, ClientVersion);
