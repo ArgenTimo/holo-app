@@ -26,8 +26,6 @@ namespace Holostudio.App.Shell.Tests
         {
             ["asset_download_failed"] = "catalog delivery over the network, S5",
             ["crash"] = "crash reporting SDK, S5 (external service)",
-            ["store_opened"] = "store screen, S5 (no UI yet)",
-            ["item_previewed"] = "store screen, S5 (no UI yet)",
             ["purchase_started"] = "billing, S5 (external service)",
             ["purchase_failed"] = "billing, S5 (external service)",
         };

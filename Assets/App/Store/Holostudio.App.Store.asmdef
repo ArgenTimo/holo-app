@@ -1,0 +1,16 @@
+{
+    "name": "Holostudio.App.Store",
+    "rootNamespace": "Holostudio.App.Store",
+    "references": [
+        "Holostudio.App.Commerce"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
