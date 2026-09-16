@@ -1,6 +1,7 @@
 # 0002 — Capability kinds; reference fields change through `Apply`
 
-Date: 2026-09-13 · Status: accepted, tier 2 (non-breaking contract addition, flagged in report)
+Date: 2026-09-13 · Status: accepted, tier 2 (non-breaking contract addition). Reported to the owner on
+2026-09-13 and not contested; `Apply`, `IAvatarSource` and the reserved state are in `avatar.core` 0.1.0
 
 ## Context
 

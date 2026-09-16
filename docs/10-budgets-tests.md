@@ -117,6 +117,21 @@ the desktop sandbox (`Assets/App/Dev`) for look and a device for cost (rule 5 of
 T-CAP-2 is the most important test in this document. It is the proof that the
 editor project's avatars can arrive later as content rather than as a rewrite.
 
+### Where these tests live — 2026-09-15
+
+A **seed** exercises the mechanism on stub data; the full test needs the server, a
+device or real content, and is not written yet.
+
+| Test | Covered by | Kind |
+|---|---|---|
+| T-CAP-1 | `StubAvatarResolutionTests.Undeclared_capability_makes_its_facet_unreachable`; `BakedAvatarTests.Baked_avatar_exposes_no_facets` | full for the API path; the UI half arrives with the shell screens |
+| T-CAP-2 | `StubAvatarResolutionTests.Consumer_code_runs_unchanged_across_different_capability_sets` | seed — a stub second source; the editor's avatars are the real case |
+| T-ENT-1 | `EntitlementServiceTests.Every_channel_grants_identical_rights` (six channels, including an unknown future one) | full for the resolution rule; real channels need billing |
+| T-ENT-2 | `EntitlementServiceTests.A_new_service_on_the_same_store_restores_every_item` | seed — restore from the local store; reinstall and device change need the server |
+| T-CAT-1 | `CatalogManifestParserTests.Adding_a_character_to_the_data_needs_no_code_change` | seed — data changes under the same source; server delivery is S5 |
+| T-ANA-1 | `AnalyticsServiceTests.Throwing_sink_never_reaches_the_caller` and `Throwing_diagnostics_callback_is_contained_too` | full |
+| T-CHR-1, T-CHR-2, T-AR-* | not written | need content and a device |
+
 ## 10.5 Definition of done
 
 1. All invariants verified in CI.

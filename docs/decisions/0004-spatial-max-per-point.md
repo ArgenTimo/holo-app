@@ -1,6 +1,7 @@
 # 0004 — Spatial glitch: max per point, not max of inputs times one mask
 
-Date: 2026-09-13 · Status: accepted, tier 2 (refines the documented formula, flagged in report)
+Date: 2026-09-13 · Status: accepted, tier 2 (refines the documented formula). Reported to the owner on
+2026-09-13 and not contested; `04` §4.3 carries the formula and T-PRE-4 tests it
 
 ## Context
 

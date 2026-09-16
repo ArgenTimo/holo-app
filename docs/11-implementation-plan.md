@@ -20,6 +20,23 @@ provides: [sequencing, parallel_tracks, risks]
 
 **Total 13–16 weeks**, with S4 overlapping S2 and S3.
 
+### Current state — 2026-09-15
+
+What the repository actually contains, so the plan can be read against it.
+
+| Stage | State | What is missing for its exit criterion |
+|---|---|---|
+| S0 | **Done.** `avatar.core` 0.1.0 with the contract, the dependency-free serialiser, the stub avatar source, and the catalog as data behind `ICatalogSource` | — |
+| S1 | **Done in code.** Hologram shader, mixer with every input, both modes, configuration asset, weather and particle intersection; T-PRE-1…4 green | How it *looks* (needs a character in the sandbox) and its frame cost (needs a device) |
+| S2 | **Done in code.** `avatar.baked` 0.1.0: outfits, baked poses, procedural idle, gaze, texture blink, import validation | A real character: the exit criterion is one character passing validation and animating. Micro-gesture clips deferred to S4 (decision 0007) |
+| S3 | **Not started.** Needs a device and the team's AR work | Everything |
+| S4 | **Not started.** No generation spend yet, deliberately | Everything |
+| S5 | **Partly done, local only.** Entitlements with `unlocked_by[]` and refunds, promo codes, daily pulls, capture with watermark and limit, collection, analytics schema with every producer, shell composition | Billing, accounts, the entitlement server, catalog delivery over the network, the analytics SDK adapter, onboarding UI — all external services or AR |
+| S6 | **Not started** | Everything |
+
+Everything above runs on the desktop sandbox (`Assets/App/Dev`) with a procedural
+mesh; no content has been generated and no money has been spent.
+
 ## 11.2 Parallel tracks
 
 This project runs alongside the editor project. They share `avatar.core` and

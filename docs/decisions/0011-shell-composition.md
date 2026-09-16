@@ -1,6 +1,7 @@
 # 0011 — Shell composition: source registry, catalog–baked join, presentation analytics
 
-Date: 2026-09-15 · Status: accepted, tier 1; one open item for the owner
+Date: 2026-09-15 · Status: accepted, tier 1. The open item (character ↔ SKU) was **answered by the owner**
+on 2026-09-15 and is implemented as `unlocked_by[]` — decision 0012
 
 ## Decision
 
@@ -24,10 +25,8 @@ Date: 2026-09-15 · Status: accepted, tier 1; one open item for the owner
   bounded-queue drops of more important events.
 - **Source selection by avatar type in each consumer.** Forbidden by I1.
 
-## Open — needs the owner
+## Resolved
 
-- **Character ↔ SKU link.** The catalog entry (`03` §3.9) has no SKU and the SKU
-  catalog (`07`) has no character id. The collection screen and ownership filtering
-  need the link. Options: an `sku` field on each catalog entry and outfit (additive to
-  manifest v1), or a naming convention (`char_<character_id>`). Not built until
-  decided.
+- **Character ↔ SKU link.** Answered on 2026-09-15: a list on the item's side,
+  `unlocked_by[]`, where any one SKU unlocks it and an empty list means free. See
+  decision 0012; the collection screen and ownership filtering are built on it.

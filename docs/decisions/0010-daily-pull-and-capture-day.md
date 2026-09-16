@@ -1,6 +1,7 @@
 # 0010 — Daily pull and capture limit: day boundary, held items, clock changes
 
-Date: 2026-09-15 · Status: accepted provisionally, tier 2 — user-visible behaviour, flagged for the owner
+Date: 2026-09-15 · Status: **confirmed by the owner** on 2026-09-15, with one addition — accrual also
+requires 20 hours since the last one (decision 0012)
 
 ## Context
 

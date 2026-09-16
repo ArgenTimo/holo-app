@@ -1,6 +1,7 @@
 # 0007 — Baked avatar implementation choices (S2)
 
-Date: 2026-09-13 · Status: accepted, tier 1 except where marked; open items flagged in the block report
+Date: 2026-09-13 · Status: accepted, tier 1 except where marked. The three open items were **answered by
+the owner** on 2026-09-15; see "Resolved" below
 
 ## Decisions
 
