@@ -7,6 +7,7 @@
         "Holostudio.App.Catalog",
         "Holostudio.App.Commerce",
         "Holostudio.App.Engagement",
+        "Holostudio.App.Onboarding",
         "Holostudio.App.Store",
         "Holostudio.App.Capture",
         "Holostudio.App.Analytics",
