@@ -90,6 +90,37 @@ namespace Holostudio.App.Catalog.Tests
         }
 
         [Test]
+        public void Unlocking_skus_are_read_for_characters_and_outfits()
+        {
+            var manifest = LoadValid(Manifest(Entry("hc_paid",
+                outfits: "{\"outfit_id\":\"free_look\",\"kind\":\"texture\"}," +
+                         "{\"outfit_id\":\"dress\",\"kind\":\"mesh\",\"unlocked_by\":[\"outfit_dress\",\"bundle_starter\"]}",
+                extra: ",\"unlocked_by\":[\"char_hc_paid\",\"bundle_starter\"]")));
+
+            var character = manifest.Characters.Single();
+            CollectionAssert.AreEqual(new[] { "char_hc_paid", "bundle_starter" }, character.UnlockedBy);
+            CollectionAssert.IsEmpty(character.Outfits[0].UnlockedBy, "an absent list means free");
+            CollectionAssert.AreEqual(new[] { "outfit_dress", "bundle_starter" }, character.Outfits[1].UnlockedBy);
+        }
+
+        [Test]
+        public void Free_item_is_an_empty_unlocking_list()
+        {
+            var character = LoadValid(Manifest(Entry("hc_free", extra: ",\"unlocked_by\":[]"))).Characters.Single();
+
+            CollectionAssert.IsEmpty(character.UnlockedBy);
+        }
+
+        [Test]
+        public void Malformed_unlocking_list_invalidates_the_entry()
+        {
+            var manifest = LoadValid(Manifest(Entry("good"), Entry("bad", extra: ",\"unlocked_by\":[7]")));
+
+            CollectionAssert.AreEqual(new[] { "good" }, manifest.Characters.Select(c => c.Id.Value));
+            Assert.AreEqual(1, _diagnostics.Warnings.Count(w => w.Code == "entry_invalid"));
+        }
+
+        [Test]
         public void Older_client_sees_the_entry_as_unavailable()
         {
             var character = LoadValid(Manifest(Entry("future", minVersion: "2.0.0"))).Characters.Single();

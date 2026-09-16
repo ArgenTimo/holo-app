@@ -6,9 +6,10 @@
       "character_id": "dev_reference",
       "capabilities": ["garment.baked_sets", "face.blink_texture", "pose.library"],
       "min_app_version": "0.1.0",
+      "unlocked_by": [],
       "outfits": [
-        { "outfit_id": "dev_reference_default", "kind": "texture" },
-        { "outfit_id": "dev_reference_alt", "kind": "texture" }
+        { "outfit_id": "dev_reference_default", "kind": "texture", "unlocked_by": [] },
+        { "outfit_id": "dev_reference_alt", "kind": "texture", "unlocked_by": ["outfit_dev_reference_alt"] }
       ],
       "available_poses": ["pose_stand_01", "pose_stand_02"],
       "bundle_ref": "stub://dev_reference",
@@ -18,8 +19,9 @@
       "character_id": "dev_tinted",
       "capabilities": ["garment.baked_sets", "pose.library", "material.skin_tint"],
       "min_app_version": "0.1.0",
+      "unlocked_by": ["char_dev_tinted", "bundle_starter"],
       "outfits": [
-        { "outfit_id": "dev_tinted_default", "kind": "mesh" }
+        { "outfit_id": "dev_tinted_default", "kind": "mesh", "unlocked_by": ["char_dev_tinted", "bundle_starter"] }
       ],
       "available_poses": ["pose_stand_01"],
       "bundle_ref": "stub://dev_tinted",

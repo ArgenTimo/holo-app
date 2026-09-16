@@ -34,6 +34,17 @@ Date: 2026-09-13 · Status: accepted, tier 1 except where marked; open items fla
    in the editor a skinned renderer's bounds are refreshed only on render, and a
    test showed stale bounds passing a model whose feet were 20 cm above the origin.
 
+## Resolved by the owner on 2026-09-15 (decision 0012 and `03` §3.8)
+
+- **`NO_BAKED_LIGHT`**: the recorded human check stays; no heuristic is to be built.
+  A detector belongs to a larger catalog with external authors.
+- **`PBR_SEPARATE`**: URP's packed metallic/smoothness map is accepted. The rule is
+  reworded in `03` §3.8: the albedo carries no baked lighting and the remaining
+  channels are available as data.
+- **Micro-gestures**: deferred to S4, and **only** the 4–6 variation clips. The idle
+  core stays in S2 and is not negotiable: breathing, texture blink, weight shifts,
+  the occasional head turn and gaze at camera.
+
 ## Open — needs the owner (not implemented as decided)
 
 - **`NO_BAKED_LIGHT` is not machine-verifiable.** Detecting baked shadow or AO in an

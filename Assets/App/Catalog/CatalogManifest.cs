@@ -13,22 +13,28 @@ namespace Holostudio.App.Catalog
 
     public sealed class CatalogOutfit
     {
-        public CatalogOutfit(OutfitId id, OutfitKind kind)
+        public CatalogOutfit(OutfitId id, OutfitKind kind, IReadOnlyList<string> unlockedBy)
         {
             Id = id;
             Kind = kind;
+            UnlockedBy = unlockedBy ?? Array.Empty<string>();
         }
 
         public OutfitId Id { get; }
         public OutfitKind Kind { get; }
+
+        /// <summary>SKUs that unlock this outfit; empty means free (03 §3.9).</summary>
+        public IReadOnlyList<string> UnlockedBy { get; }
     }
 
     /// <summary>One character entry (03 §3.9). The catalog returns every entry regardless of ownership.</summary>
     public sealed class CatalogCharacter
     {
         public CatalogCharacter(CharacterId id, ICapabilitySet capabilities, AppVersion minAppVersion,
-            IReadOnlyList<CatalogOutfit> outfits, IReadOnlyList<PoseId> availablePoses, string bundleRef, string contentHash)
+            IReadOnlyList<CatalogOutfit> outfits, IReadOnlyList<PoseId> availablePoses, string bundleRef, string contentHash,
+            IReadOnlyList<string> unlockedBy)
         {
+            UnlockedBy = unlockedBy ?? Array.Empty<string>();
             Id = id;
             Capabilities = capabilities ?? throw new ArgumentNullException(nameof(capabilities));
             MinAppVersion = minAppVersion;
@@ -52,6 +58,12 @@ namespace Holostudio.App.Catalog
 
         /// <summary>Opaque until the hash algorithm is decided (03 §3.9).</summary>
         public string ContentHash { get; }
+
+        /// <summary>
+        /// SKUs that unlock this character — any one of them is enough, and an empty list means free (03 §3.9).
+        /// Several SKUs unlocking the same item is the normal case: the item's own SKU and a bundle.
+        /// </summary>
+        public IReadOnlyList<string> UnlockedBy { get; }
 
         /// <summary>An older client shows the entry as unavailable and never loads it.</summary>
         public bool IsAvailableFor(AppVersion client) => client >= MinAppVersion;

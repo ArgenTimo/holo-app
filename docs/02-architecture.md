@@ -22,10 +22,13 @@ A natively written pre-MVP would make stage three a rewrite rather than a conten
 change, and the hologram shader — the product's visual signature — would exist in
 two implementations that diverge within months.
 
-If existing AR work from the team is native rather than Unity, that is a genuine
-trade-off: native ships faster with better AR quality and pays for it with a
-three-month rewrite later. Record the decision explicitly; do not let it happen
-by default.
+**Decided (2026-09-15): Unity.** The team now has a Unity developer and an iOS
+developer. The iOS competence is not lost: it carries the native bridges for body
+tracking and person occlusion, where Unity exposes platform features in a reduced
+form, and the store submission. Main development and cross-platform verification
+happen on Android; the iOS-specific layer is built and verified by the iOS
+developer. Consequence for `05-ar-scene.md`: person occlusion and body tracking are
+a **declared device tier**, never a silent degradation.
 
 ## 2.2 Module map
 

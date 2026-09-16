@@ -137,6 +137,58 @@ namespace Holostudio.App.Commerce.Tests
         }
 
         [Test]
+        public void An_item_is_unlocked_by_any_one_of_its_skus_and_an_empty_list_is_free()
+        {
+            var service = new EntitlementService(Account, _catalog, _store);
+            var unlockedBy = new[] { new Sku("char_paid"), new Sku("bundle_starter") };
+
+            Assert.IsTrue(service.OwnsAny(Array.Empty<Sku>()), "empty list means free");
+            Assert.IsFalse(service.OwnsAny(unlockedBy));
+
+            service.Grant(GrantOf("bundle_starter", ChannelId.IosIap, "tx_bundle"));
+            Assert.IsTrue(service.OwnsAny(unlockedBy), "owning the bundle unlocks the item");
+        }
+
+        [Test]
+        public void Refund_removes_the_transaction_and_recomputes_ownership()
+        {
+            var service = new EntitlementService(Account, _catalog, _store);
+            service.Grant(GrantOf("bundle_starter", ChannelId.IosIap, "tx_bundle"));
+            service.Grant(GrantOf("char_paid", ChannelId.Promo, "code_x"));
+            var changes = 0;
+            service.OwnershipChanged += () => changes++;
+
+            Assert.IsTrue(service.Revoke(ChannelId.IosIap, new TransactionId("tx_bundle")));
+
+            Assert.IsFalse(service.Owns(new Sku("bundle_starter")));
+            Assert.IsFalse(service.Owns(new Sku("weather_rain")), "only the bundle unlocked it");
+            Assert.IsTrue(service.Owns(new Sku("char_paid")), "still owned through the promo code");
+            Assert.AreEqual(1, changes);
+            Assert.AreEqual(1, _store.Load(Account).Count);
+        }
+
+        [Test]
+        public void Revoking_an_unrecorded_transaction_changes_nothing()
+        {
+            var service = new EntitlementService(Account, _catalog, _store);
+            service.Grant(GrantOf("char_paid", ChannelId.Web, "web_1"));
+
+            Assert.IsFalse(service.Revoke(ChannelId.Web, new TransactionId("never_seen")));
+            Assert.IsTrue(service.Owns(new Sku("char_paid")));
+        }
+
+        [Test]
+        public void Refunded_transaction_can_be_granted_again()
+        {
+            var service = new EntitlementService(Account, _catalog, _store);
+            service.Grant(GrantOf("char_paid", ChannelId.IosIap, "tx_1"));
+            service.Revoke(ChannelId.IosIap, new TransactionId("tx_1"));
+
+            Assert.AreEqual(GrantStatus.Granted, service.Grant(GrantOf("char_paid", ChannelId.IosIap, "tx_1")));
+            Assert.IsTrue(service.Owns(new Sku("char_paid")));
+        }
+
+        [Test]
         public void Grants_for_skus_missing_from_the_catalog_are_kept_but_grant_nothing()
         {
             var store = new InMemoryEntitlementStore();
@@ -148,15 +200,30 @@ namespace Holostudio.App.Commerce.Tests
             Assert.AreEqual(1, store.Load(Account).Count, "the purchase record is never dropped");
         }
 
-        [Test]
-        public void Ownership_resolution_never_reads_the_channel()
+        [TestCase("public bool Owns(Sku sku)")]
+        [TestCase("public bool OwnsAny(IEnumerable<Sku> unlockedBy)")]
+        public void Ownership_resolution_never_reads_the_channel(string signature)
         {
-            // Structural guard for I5: the only channel reference in the service is the store's idempotency key.
-            var source = File.ReadAllText("Assets/App/Commerce/EntitlementService.cs");
-            var ownsBody = source.Substring(source.IndexOf("public bool Owns", StringComparison.Ordinal));
-            ownsBody = ownsBody.Substring(0, ownsBody.IndexOf("public GrantStatus Grant", StringComparison.Ordinal));
+            // Structural guard for I5: ownership is answered from SKUs; the channel exists only in grant records.
+            StringAssert.DoesNotContain("Channel", MethodBody(File.ReadAllText("Assets/App/Commerce/EntitlementService.cs"), signature));
+        }
 
-            StringAssert.DoesNotContain("Channel", ownsBody);
+        /// <summary>The braced body of a method, found by its signature and matched brace by brace.</summary>
+        private static string MethodBody(string source, string signature)
+        {
+            var start = source.IndexOf(signature, StringComparison.Ordinal);
+            Assert.GreaterOrEqual(start, 0, $"method '{signature}' not found");
+            var open = source.IndexOf('{', start + signature.Length);
+            Assert.GreaterOrEqual(open, 0);
+
+            var depth = 0;
+            for (var i = open; i < source.Length; i++)
+            {
+                if (source[i] == '{') depth++;
+                else if (source[i] == '}' && --depth == 0) return source.Substring(open, i - open + 1);
+            }
+
+            throw new InvalidOperationException($"unbalanced braces after '{signature}'");
         }
     }
 

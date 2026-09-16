@@ -62,12 +62,21 @@ One free pull per day. **Accumulates up to five and never expires.**
 No paid pulls in pre-MVP. Paid random outcomes change the payment-processing
 profile and the regulatory surface, and belong in a separate contour entirely.
 
-Mechanics (decision 0010, provisional pending owner review; `Assets/App/Engagement`):
-a day is the device's local calendar date; first launch has one pull; items already
-held are excluded from the draw and the displayed odds are the odds used; if nothing
-is left to win the pull is not consumed; moving the clock backwards accrues nothing.
-The pool is data (`pull_pool.json`) and rejects characters and mesh variants. The
-five-a-day capture limit rolls over on the same day boundary.
+Mechanics (decision 0010, confirmed by the owner; `Assets/App/Engagement`):
+
+- A pull accrues on a **new local calendar date and at least 20 hours after the
+  last accrual**. The date alone reads better to a user ("new day, new pull"); the
+  20 hours close the trivial clock-forward exploit and never affect real use.
+- First launch has one pull. Moving the clock backwards accrues nothing.
+- Items already held are excluded from the draw, and the displayed odds are the odds
+  used. If nothing is left to win, the pull is **not consumed** and the screen says
+  so plainly ("you have everything in the daily pool") — never a silent deduction.
+- The pool is data (`pull_pool.json`) and rejects characters and mesh variants.
+- The five-a-day capture limit rolls over on the same day boundary.
+
+**Consequence to plan for:** excluding duplicates means the pool empties as a user
+collects it, and with it the reason to come back. **The pool must grow with the
+catalog.** Not a problem for pre-MVP; a problem at release.
 
 ## 8.6 Notifications
 

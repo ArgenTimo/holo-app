@@ -10,18 +10,23 @@ namespace Holostudio.App.Engagement
     {
         /// <summary>Days since 0001-01-01 in the device's local calendar.</summary>
         int Today { get; }
+
+        /// <summary>Wall-clock time, used for the minimum interval between accruals (decision 0010).</summary>
+        DateTimeOffset Now { get; }
     }
 
     public sealed class LocalCalendarClock : IEngagementClock
     {
-        private readonly Func<DateTime> _localNow;
+        private readonly Func<DateTimeOffset> _now;
 
-        public LocalCalendarClock(Func<DateTime> localNow = null)
+        public LocalCalendarClock(Func<DateTimeOffset> now = null)
         {
-            _localNow = localNow ?? (() => DateTime.Now);
+            _now = now ?? (() => DateTimeOffset.Now);
         }
 
-        public int Today => DayNumber(_localNow());
+        public int Today => DayNumber(_now().LocalDateTime);
+
+        public DateTimeOffset Now => _now();
 
         public static int DayNumber(DateTime local) => (int)(local.Date.Ticks / TimeSpan.TicksPerDay);
     }
@@ -35,6 +40,9 @@ namespace Holostudio.App.Engagement
 
         /// <summary>Day of the last accrual; -1 before the first launch.</summary>
         public int lastAccrualDay = -1;
+
+        /// <summary>UTC ticks of the last accrual; 0 before the first launch.</summary>
+        public long lastAccrualTicks;
 
         /// <summary>Day the capture counter belongs to.</summary>
         public int captureDay = -1;

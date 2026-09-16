@@ -18,4 +18,5 @@ the record keeps the reasoning so the rule is not deleted later as an accident.
 | 0008 | [Entitlement model: SKU-only ownership, channel as data](0008-entitlement-model.md) | 1, touches irreversible decision 2 — flagged; three open items |
 | 0009 | [Analytics event schema and isolation](0009-analytics-event-schema.md) | 1 — doc change flagged |
 | 0010 | [Daily pull and capture limit: day boundary, held items, clock changes](0010-daily-pull-and-capture-day.md) | 2 — user-visible, provisional, flagged |
-| 0011 | [Shell composition: source registry, catalog–baked join, presentation analytics](0011-shell-composition.md) | 1, one open item (character ↔ SKU) |
+| 0011 | [Shell composition: source registry, catalog–baked join, presentation analytics](0011-shell-composition.md) | 1, one open item (character ↔ SKU) — resolved by 0012 |
+| 0012 | [`unlocked_by[]`, refunds, and the 20-hour pull interval](0012-unlocked-by-and-refunds.md) | owner's answers |

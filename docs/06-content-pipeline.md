@@ -110,7 +110,22 @@ Rules:
    procedure.
 5. Record `LICENCE_DECLARED` per character: source, plan, date, rights summary.
 
-## 6.7 Style coherence
+## 6.7 Test assets
+
+A character used only for development and tests is held to different rules from
+shippable content, but not to none. It must satisfy all of:
+
+- CC0 or an equivalent licence that permits committing the files to this repository;
+- A-pose, limbs clearly separated;
+- skeleton maps to Unity Humanoid with no manual per-bone fixing;
+- at most 30 000 triangles;
+- albedo without baked lighting;
+- no proprietary asset requiring an account login.
+
+Until such a character is committed, the procedural skinned mesh built by the
+presentation tests covers shader, pose and idle work completely (`11` §11.3).
+
+## 6.8 Style coherence
 
 Eight characters from uncontrolled generation produce eight styles. A catalog
 must read as one product; visual incoherence reads as a dump regardless of

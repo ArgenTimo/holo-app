@@ -11,7 +11,20 @@ namespace Holostudio.App.Engagement.Tests
     {
         private sealed class FakeClock : IEngagementClock
         {
-            public int Today { get; set; } = 740000;
+            private int _today = 740000;
+
+            public int Today
+            {
+                get => _today;
+                set
+                {
+                    // Moving the calendar day also moves the wall clock by the same amount, as it would in life.
+                    Now = Now.AddDays(value - _today);
+                    _today = value;
+                }
+            }
+
+            public DateTimeOffset Now { get; set; } = new DateTimeOffset(2026, 9, 15, 9, 0, 0, TimeSpan.Zero);
         }
 
         private const string Pool = @"{""pool_version"":1,""entries"":[
@@ -88,6 +101,46 @@ namespace Holostudio.App.Engagement.Tests
             Assert.AreEqual(0, pulls.Available, "returning to the real date is not a new day");
             _clock.Today += 1;
             Assert.AreEqual(1, pulls.Available);
+        }
+
+        [Test]
+        public void A_new_calendar_day_less_than_twenty_hours_after_the_last_accrual_grants_nothing()
+        {
+            // Clock moved forward past midnight right after a pull: a new date, but not a new day of use.
+            var pulls = Pulls();
+            Assert.AreEqual(1, pulls.Available);
+            _clock.Now = _clock.Now.AddHours(4);
+            _clock.Today += 1;
+            _clock.Now = _clock.Now.AddDays(-1); // undo the fake clock's automatic day shift: only 4 hours passed
+
+            Assert.AreEqual(1, pulls.Available);
+
+            _clock.Now = _clock.Now.AddHours(17); // 21 hours since the accrual
+            Assert.AreEqual(2, pulls.Available);
+        }
+
+        [Test]
+        public void Twenty_hours_alone_are_not_enough_without_a_new_day()
+        {
+            var pulls = Pulls();
+            Assert.AreEqual(1, pulls.Available);
+            _clock.Now = _clock.Now.AddHours(23);
+
+            Assert.AreEqual(1, pulls.Available, "same calendar day");
+        }
+
+        [Test]
+        public void Normal_daily_use_accrues_every_day()
+        {
+            var pulls = Pulls();
+            Assert.AreEqual(1, pulls.Available);
+            for (var day = 0; day < 4; day++)
+            {
+                _clock.Today += 1; // the fake clock advances the wall clock by 24 hours with the date
+                pulls.Pull(NothingHeld);
+            }
+
+            Assert.AreEqual(1, pulls.Available, "one accrual and one pull per day");
         }
 
         [Test]
@@ -203,6 +256,12 @@ namespace Holostudio.App.Engagement.Tests
             var afterMidnight = LocalCalendarClock.DayNumber(new DateTime(2026, 9, 16, 0, 1, 0));
 
             Assert.AreEqual(beforeMidnight + 1, afterMidnight);
+        }
+
+        [Test]
+        public void Minimum_interval_between_accruals_is_twenty_hours()
+        {
+            Assert.AreEqual(TimeSpan.FromHours(20), DailyPulls.MinimumInterval);
         }
     }
 }

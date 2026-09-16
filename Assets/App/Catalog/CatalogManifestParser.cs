@@ -79,7 +79,7 @@ namespace Holostudio.App.Catalog
             if (!JsonScanner.TryReadObject(json, span, true, out var members, out var error)) return Fail("duplicate_key:" + error.Code, out reason);
 
             string id = null, minVersion = null, bundleRef = null, contentHash = null;
-            JsonSpan? capabilities = null, outfits = null, poses = null;
+            JsonSpan? capabilities = null, outfits = null, poses = null, unlockedBy = null;
             foreach (var member in members)
             {
                 switch (member.Name)
@@ -91,6 +91,7 @@ namespace Holostudio.App.Catalog
                     case "capabilities": capabilities = ArrayOrNull(member.Value); break;
                     case "outfits": outfits = ArrayOrNull(member.Value); break;
                     case "available_poses": poses = ArrayOrNull(member.Value); break;
+                    case "unlocked_by": unlockedBy = ArrayOrNull(member.Value); break;
                 }
             }
 
@@ -129,8 +130,26 @@ namespace Holostudio.App.Catalog
                 poseList.Add(new PoseId(pose));
             }
 
-            character = new CatalogCharacter(new CharacterId(id), new CapabilitySet(declared), minAppVersion, outfitList, poseList, bundleRef, contentHash);
+            if (!TryReadSkuList(json, unlockedBy, out var unlockingSkus)) return Fail("unlocked_by", out reason);
+
+            character = new CatalogCharacter(new CharacterId(id), new CapabilitySet(declared), minAppVersion, outfitList, poseList,
+                bundleRef, contentHash, unlockingSkus);
             reason = null;
+            return true;
+        }
+
+        /// <summary>An absent list is an empty list: the item is free (03 §3.9).</summary>
+        private static bool TryReadSkuList(string json, JsonSpan? span, out List<string> skus)
+        {
+            skus = new List<string>();
+            if (span == null) return true;
+            foreach (var item in JsonScanner.ReadArray(json, span.Value))
+            {
+                var sku = StringOrNull(json, item);
+                if (string.IsNullOrEmpty(sku)) return false;
+                skus.Add(sku);
+            }
+
             return true;
         }
 
@@ -140,10 +159,12 @@ namespace Holostudio.App.Catalog
             if (span.Kind != JsonKind.Object || !JsonScanner.TryReadObject(json, span, true, out var members, out _)) return false;
 
             string id = null, kind = null;
+            JsonSpan? unlockedBy = null;
             foreach (var member in members)
             {
                 if (member.Name == "outfit_id") id = StringOrNull(json, member.Value);
                 else if (member.Name == "kind") kind = StringOrNull(json, member.Value);
+                else if (member.Name == "unlocked_by") unlockedBy = ArrayOrNull(member.Value);
             }
 
             if (string.IsNullOrEmpty(id)) return false;
@@ -151,8 +172,9 @@ namespace Holostudio.App.Catalog
             if (kind == "texture") parsedKind = OutfitKind.Texture;
             else if (kind == "mesh") parsedKind = OutfitKind.Mesh;
             else return false;
+            if (!TryReadSkuList(json, unlockedBy, out var unlockingSkus)) return false;
 
-            outfit = new CatalogOutfit(new OutfitId(id), parsedKind);
+            outfit = new CatalogOutfit(new OutfitId(id), parsedKind, unlockingSkus);
             return true;
         }
 

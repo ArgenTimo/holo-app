@@ -55,6 +55,12 @@ room or as pasted over it.
 Object occlusion where the platform supports it. Person occlusion is
 platform-dependent and enters as a capability, not as an assumption.
 
+**Person occlusion and body tracking are a declared device tier, never a silent
+degradation** (`02` §2.1). They are absent or markedly worse on most Android
+devices. The store listing and the in-app device check state what the device
+supports; the user learns it from the description, not from their own experience.
+The tier is recorded in analytics with every event.
+
 Occlusion in hologram mode is a design question, not only a technical one: a
 hologram half-hidden behind a real chair is convincing, while one that ignores
 the chair is not. Enable it wherever available.
@@ -67,6 +73,7 @@ Declared in configuration, detected at launch, recorded in analytics.
 |---|---|---|
 | `high` | Depth sensing available, recent SoC | Full effects, occlusion, 400 particles |
 | `mid` | Standard AR support | Full effects, occlusion where available, 200 particles |
+| *(orthogonal)* `person_occlusion`, `body_tracking` | Platform reports support | Declared per device and stated in the listing; never assumed |
 | `low` | Minimum AR support, older SoC | LOD 1, reduced particles, tear bands and dropout disabled |
 | `unsupported` | No AR support | Application states this clearly at launch and does not pretend to work |
 

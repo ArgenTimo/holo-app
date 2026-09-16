@@ -48,6 +48,9 @@ namespace Holostudio.App.Engagement
     {
         public const int MaxAccumulated = 5;
 
+        /// <summary>Minimum wall-clock time between accruals, on top of the calendar day (decision 0010).</summary>
+        public static readonly TimeSpan MinimumInterval = TimeSpan.FromHours(20);
+
         private readonly EngagementState _state;
         private readonly IEngagementClock _clock;
         private readonly PullPool _pool;
@@ -103,9 +106,11 @@ namespace Holostudio.App.Engagement
         private void Accrue()
         {
             var today = _clock.Today;
+            var now = _clock.Now.UtcTicks;
             if (_state.lastAccrualDay < 0)
             {
                 _state.lastAccrualDay = today;
+                _state.lastAccrualTicks = now;
                 _state.pullsAvailable = Math.Min(MaxAccumulated, Math.Max(_state.pullsAvailable, 1));
                 return;
             }
@@ -113,9 +118,14 @@ namespace Holostudio.App.Engagement
             // A clock moved backwards accrues nothing and does not rewind the accrual day.
             if (today <= _state.lastAccrualDay) return;
 
+            // A new calendar day is not enough: at least MinimumIntervalHours must have passed since the last accrual,
+            // so moving the clock forward by a day does not hand out a pull (decision 0010).
+            if (now - _state.lastAccrualTicks < MinimumInterval.Ticks) return;
+
             var days = (long)today - _state.lastAccrualDay;
             _state.pullsAvailable = (int)Math.Min(MaxAccumulated, _state.pullsAvailable + days);
             _state.lastAccrualDay = today;
+            _state.lastAccrualTicks = now;
         }
 
         private List<PullPoolEntry> Candidates(Func<string, bool> isHeld, out double totalWeight)

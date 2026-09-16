@@ -21,6 +21,20 @@ namespace Holostudio.App.Commerce
 
         /// <summary>Adds a grant unless its (channel, transaction) key exists. Returns false for a duplicate.</summary>
         bool TryAdd(EntitlementGrant grant);
+
+        /// <summary>Removes a recorded transaction (refund, chargeback). False if it was never recorded.</summary>
+        bool TryRemove(ChannelId channel, TransactionId transaction);
+    }
+
+    /// <summary>
+    /// Refunds arrive as the platform's server-to-server notifications, so intake needs the entitlement server
+    /// (07 §7.1). **Not implemented.** The local effect of a refund is <see cref="EntitlementService.Revoke"/>: the
+    /// transaction is removed and ownership recomputed from what remains.
+    /// </summary>
+    public interface IRefundNotifications
+    {
+        /// <summary>Raised when the platform reports a refunded transaction.</summary>
+        event Action<ChannelId, TransactionId> Refunded;
     }
 
     public sealed class InMemoryEntitlementStore : IEntitlementStore
@@ -35,6 +49,13 @@ namespace Holostudio.App.Commerce
             if (grant == null) throw new ArgumentNullException(nameof(grant));
             if (!_keys.Add(grant.Key)) return false;
             _grants.Add(grant);
+            return true;
+        }
+
+        public bool TryRemove(ChannelId channel, TransactionId transaction)
+        {
+            if (!_keys.Remove((channel, transaction))) return false;
+            _grants.RemoveAll(g => g.Channel.Equals(channel) && g.Transaction.Equals(transaction));
             return true;
         }
     }
@@ -68,6 +89,34 @@ namespace Holostudio.App.Commerce
         {
             if (_catalog.TryGet(sku, out var definition) && definition.FreeTier) return true;
             return _owned.Contains(sku);
+        }
+
+        /// <summary>
+        /// Whether a catalog item is unlocked: any one of the SKUs that unlock it is owned. An empty list means the item
+        /// is free (03 §3.9). This is the only ownership question consumers ask about content.
+        /// </summary>
+        public bool OwnsAny(IEnumerable<Sku> unlockedBy)
+        {
+            if (unlockedBy == null) return true;
+            var any = false;
+            foreach (var sku in unlockedBy)
+            {
+                any = true;
+                if (Owns(sku)) return true;
+            }
+
+            return !any;
+        }
+
+        /// <summary>
+        /// Removes a refunded transaction and recomputes ownership from what remains, so an item unlocked by another
+        /// owned SKU stays unlocked (07 §7.1). False if the transaction was not recorded.
+        /// </summary>
+        public bool Revoke(ChannelId channel, TransactionId transaction)
+        {
+            if (!_store.TryRemove(channel, transaction)) return false;
+            Reload();
+            return true;
         }
 
         public GrantStatus Grant(EntitlementGrant grant)

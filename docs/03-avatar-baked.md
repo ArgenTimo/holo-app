@@ -388,7 +388,7 @@ tool, not by review.
 | `TRI_BUDGET` | Within the budget in `10-budgets-tests.md` |
 | `LOD_CHAIN` | At least two LODs present |
 | `NO_BAKED_LIGHT` | Albedo carries no baked shadow or AO — see `06` §6.4 |
-| `PBR_SEPARATE` | Albedo, normal, roughness, metallic present as separate maps |
+| `PBR_SEPARATE` | The albedo carries no baked lighting and the remaining channels are available as data. Standard URP packing (smoothness in the metallic map's alpha) satisfies this; four separate files are not required |
 | `SCALE_METRIC` | Height in metres, feet at origin, facing +Z |
 | `BLINK_PRESENT` | Blink region authored |
 | `POSE_VALIDATED` | Every pose in `available_poses[]` visually checked on this character |
@@ -404,7 +404,7 @@ Tool: `Holostudio > Baked > Validate Selected Character`
 | `TRI_BUDGET` | Triangles in LOD 0 of the base mesh and of every mesh outfit ≤ 30 000 |
 | `LOD_CHAIN` | `LODGroup` with ≥ 2 levels that have renderers |
 | `NO_BAKED_LIGHT` | **Recorded human check** (who, date) — not machine-verifiable; open item, decision 0007 |
-| `PBR_SEPARATE` | Albedo, normal and metallic/smoothness maps on every material (URP packs smoothness into the metallic map); open item, decision 0007 |
+| `PBR_SEPARATE` | Albedo, normal and metallic/smoothness maps present on every material (URP packing accepted) |
 | `SCALE_METRIC` | Feet at y = 0 ± 2 cm, height 0.5–2.5 m, facing +Z (Humanoid leg order) |
 | `BLINK_PRESENT` | Blink authored, closed offset non-zero, eye albedo used by a material |
 | `POSE_VALIDATED` | Every `available_poses[]` entry listed as visually validated on the definition |
@@ -440,6 +440,11 @@ Per character:
 | `available_poses[]` | Pose identifiers validated for this character (§3.5) |
 | `bundle_ref` | Location of the asset bundle |
 | `content_hash` | Hash of the bundle; cache key and integrity check |
+| `unlocked_by[]` | SKUs that unlock this character. **Any one of them is enough**; an empty or absent list means free. The same item is normally unlocked by its own SKU and by a bundle |
+
+Each outfit carries its own `unlocked_by[]` with the same meaning. Ownership is
+therefore a question about the item, not about the purchase: it survives refunds of
+one SKU while another still unlocks it (`07` §7.1, decision 0012).
 
 Rules:
 
