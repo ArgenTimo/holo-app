@@ -64,6 +64,13 @@ namespace Holostudio.App.Dev
         /// <summary>Recent actions, newest last, for the on-screen panel.</summary>
         public IReadOnlyList<string> Log => _log;
 
+        /// <summary>
+        /// Everything analytics refused to send: an undeclared property, a value of the wrong type, an unknown event.
+        /// Empty is the expected state — each entry is a producer bug that would otherwise ship as a healthy-looking
+        /// event with a hole where a property should be.
+        /// </summary>
+        public IReadOnlyList<string> AnalyticsProblems { get; private set; }
+
         /// <summary>Photo unlock is an ordinary SKU; the sandbox shows what owning it changes.</summary>
         public bool PhotoUnlocked => Entitlements.Owns(new Sku("photo_unlock"));
 
@@ -87,8 +94,18 @@ namespace Holostudio.App.Dev
             var engagementClock = clock ?? new LocalCalendarClock();
             var state = new EngagementState();
             var entitlements = new EntitlementService(DevAccount, skus, new InMemoryEntitlementStore());
+            // Analytics drops what it cannot validate and says nothing, so that a broken producer never breaks the
+            // application (I7). Right for the product, wrong for a sandbox: here the rejections are collected, shown in
+            // the log, and asserted on by the tests.
+            var problems = new List<string>();
+            SandboxSession session = null;
             var analytics = new AnalyticsService(sink ?? new LoggingAnalyticsSink(),
-                new AnalyticsContext("editor", Application.version, catalogResult.Manifest.CatalogVersion, SystemInfo.deviceModel));
+                new AnalyticsContext("editor", Application.version, catalogResult.Manifest.CatalogVersion, SystemInfo.deviceModel),
+                diagnostics: problem =>
+                {
+                    problems.Add(problem);
+                    session?.Note("analytics rejected: " + problem);
+                });
 
             // One milestones object for the whole session: first_photo and first_placement are once per install.
             var milestones = new FunnelMilestones();
@@ -96,8 +113,9 @@ namespace Holostudio.App.Dev
             var allowance = new CaptureAllowance(state, engagementClock);
             var storeAnalytics = new StoreAnalyticsBridge(analytics);
 
-            var session = new SandboxSession
+            session = new SandboxSession
             {
+                AnalyticsProblems = problems,
                 Catalog = catalogResult.Manifest,
                 Skus = skus,
                 Entitlements = entitlements,

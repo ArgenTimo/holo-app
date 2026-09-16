@@ -39,6 +39,13 @@ namespace Holostudio.App.Dev.Tests
             }
         }
 
+        private sealed class FakeWeatherPreview : IWeatherPreview
+        {
+            public string Playing { get; private set; }
+            public void Play(string presetId) => Playing = presetId;
+            public void Stop() => Playing = null;
+        }
+
         private readonly List<UnityEngine.Object> _owned = new List<UnityEngine.Object>();
         private RecordingSink _sink;
         private FakeClock _clock;
@@ -50,7 +57,7 @@ namespace Holostudio.App.Dev.Tests
             _sink = new RecordingSink();
             _clock = new FakeClock();
             _session = SandboxSession.Create(Application.dataPath, _sink, new FakeFrameRenderer(), _clock,
-                watermark: null, random: new System.Random(7));
+                watermark: null, random: new System.Random(7), weatherPreview: new FakeWeatherPreview());
         }
 
         [TearDown]
@@ -275,6 +282,73 @@ namespace Holostudio.App.Dev.Tests
             foreach (var expected in new[]
                      { "collection_opened", "locked_item_tapped", "first_photo", "photo_exported", "share_initiated", "daily_pull" })
                 Assert.Contains(expected, names, $"'{expected}' never reached analytics");
+        }
+
+        [Test]
+        public void Nothing_the_sandbox_emits_is_refused_by_analytics()
+        {
+            WalkTheWholeLoop();
+
+            CollectionAssert.IsEmpty(_session.AnalyticsProblems,
+                "analytics refused something: an undeclared property, a value of the wrong type, or an undeclared event");
+        }
+
+        [Test]
+        public void Every_event_the_sandbox_emits_carries_all_the_properties_it_declares()
+        {
+            // Track accepts an event that omits a declared property: a mistyped property name at the call site ships an
+            // event with a hole where a value should be, and nothing anywhere fails. The unit tests check that the
+            // service drops what it must; this checks what the composed application actually emitted against what the
+            // schema promises a report will find.
+            WalkTheWholeLoop();
+            var emitted = Flush();
+
+            Assert.GreaterOrEqual(emitted.Select(e => e.Name).Distinct().Count(), 15,
+                "the walk stopped covering the loop, and this check passes trivially on events nobody sent");
+            foreach (var envelope in emitted)
+                CollectionAssert.AreEquivalent(AnalyticsSchema.PropertiesOf(envelope.Name).ToList(),
+                    envelope.Properties.Keys.ToList(), $"'{envelope.Name}' did not carry what it declares");
+        }
+
+        /// <summary>
+        /// As much of the product loop as the sandbox can drive: onboarding, the collection, a silhouette, weather that
+        /// is locked and then owned, a preview, a pull, a redeemed code, photos up to the daily limit, and a minute of
+        /// frames. The AR events are absent because the sandbox has no AR session; their bridge is tested in the shell.
+        /// </summary>
+        private void WalkTheWholeLoop()
+        {
+            var camera = Own(new GameObject("Camera")).AddComponent<Camera>();
+            var path = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "holo-walk-" + Guid.NewGuid().ToString("N") + ".png");
+
+            try
+            {
+                _session.Begin();
+                _session.Onboarding.ContinueFromWelcome();
+                _session.Onboarding.ChooseCharacter(_session.Onboarding.StarterCharacters[0]);
+                _session.Onboarding.CameraPermissionResult(granted: true);
+
+                _session.OpenCollection();
+                _session.TapCollectionItem(_session.Collection().First(i => i.ShowAsSilhouette && i.UnlockedBy.Count > 0));
+
+                _session.TryApplyWeather("weather_snow"); // not owned: opens the store instead of playing
+                _session.PreviewWeather(
+                    _session.Store.Shelves().Values.SelectMany(i => i).First(i => i.Sku.Value == "weather_snow"),
+                    "weather_snow");
+                _session.Redeem("HOLO-RAIN");
+                _session.TryApplyWeather("weather_rain");
+                _session.Pull();
+
+                Own(_session.TakePhoto(camera, 16, 16, path).Photo); // saved, so it can be shared
+                for (var i = 1; i < CaptureAllowance.FreePerDay; i++) Own(_session.TakePhoto(camera, 16, 16).Photo);
+                _session.TakePhoto(camera, 16, 16); // over the limit: a paywall, not a wall
+
+                for (var frame = 0; frame < 30 * 61; frame++) _session.Tick(1d / 30d, thermalLevel: 0.6f);
+                _session.End();
+            }
+            finally
+            {
+                if (System.IO.File.Exists(path)) System.IO.File.Delete(path);
+            }
         }
     }
 }

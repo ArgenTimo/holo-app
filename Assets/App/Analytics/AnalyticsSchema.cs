@@ -83,6 +83,15 @@ namespace Holostudio.App.Analytics
 
         internal static IEnumerable<string> EventNames => Events.Keys;
 
+        /// <summary>
+        /// The properties an event declares. Internal like <see cref="EventNames"/> — producers name their properties at
+        /// the call site — and exists so a test can check a real walk against the schema rather than against itself.
+        /// </summary>
+        internal static IEnumerable<string> PropertiesOf(string eventName) =>
+            eventName != null && Events.TryGetValue(eventName, out var properties)
+                ? (IEnumerable<string>)properties.Keys
+                : Array.Empty<string>();
+
         private static string Define(string name, params (string Name, PropertyType Type)[] properties)
         {
             var map = new Dictionary<string, PropertyType>(StringComparer.Ordinal);
